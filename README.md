@@ -1,6 +1,6 @@
 # Abhignan Vajjala — Research Portfolio
 
-A React, TypeScript, and Vite portfolio for undergraduate computational biology projects and scientific software. The reference-driven visual system uses true black, electric cyan, blue internal lighting, Space Grotesk headings, Inter body text and IBM Plex Mono metadata. Six original generated biological illustrations are stored locally as responsive WebP assets. Scientific research figures remain separately sourced and unchanged. One stylesheet defines the shared palette, component styles and responsive layouts.
+A React, TypeScript, and Vite portfolio for undergraduate computational biology projects and scientific software. The visual system uses true black, electric cyan, Manrope Variable headings, DM Sans body text, and DM Mono metadata. Six original generated biological illustrations are stored locally as responsive WebP assets. One stylesheet defines the shared palette, illumination, and responsive layouts.
 
 ## Run locally
 
@@ -52,6 +52,6 @@ The original metabolic solver runs and experimental interaction validation remai
 
 ## Reference-driven redesign verification
 
-The cream/green/serif design was replaced with the specified black/cyan palette, Space Grotesk, Inter and IBM Plex Mono. The six artwork categories follow the documented placement map; actual research figures retain their colors and provenance. The ANVESHAN description distinguishes the earlier concept from the current implementation, and the event has no EXO-TARGET link.
+The typography comes from the last dark design in [`a640c1b`](https://github.com/AbhignanVajjala/PORTFOLIO/commit/a640c1b). The original Manrope weights, tracking, line height, and mobile sizing informed the display type in the current grids. `BiologicalArtwork` uses the same responsive source for its sharp foreground and its screen-blended bloom. A separate ambient layer adds local spill, with a smaller bloom radius on phones. The DNA remains scroll responsive and honors reduced motion. The six artwork categories follow the documented placement map. Actual research figures retain their colors and provenance. The ANVESHAN description distinguishes the earlier concept from the current implementation.
 
 Chromium checks cover the homepage and all three dossiers at 320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440 and 1920 pixels, landscape, enlarged text, mobile menu interactions, anchors, keyboard scrolling, image loading and reduced motion. Before/after, section and viewport screenshots were inspected against the supplied artwork and lighting references. Automated A/AA accessibility checks cover all four pages at desktop and mobile widths. These checks do not establish complete accessibility conformance or physical-device Safari compatibility. Artwork-generation and raster-motion limitations are recorded in the artwork provenance document.

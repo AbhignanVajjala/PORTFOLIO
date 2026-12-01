@@ -22,31 +22,47 @@ const sizes: Record<ArtworkKind, string> = {
   nuclei: "(max-width: 600px) 110px, 160px",
 };
 
+const intensity = {
+  dna: "hero",
+  vesicles: "strong",
+  mitochondrion: "medium",
+  protein: "medium",
+  "golgi-er": "medium",
+  nuclei: "subtle",
+} satisfies Record<ArtworkKind, string>;
+
 /** Original generated artwork. Scientific figures use ResearchFigure separately. */
 export function BiologicalArtwork({
   kind,
-  className = "",
   priority = false,
 }: {
   kind: ArtworkKind;
-  className?: string;
   priority?: boolean;
 }) {
   const widths = kind === "dna" ? [480, 960] : [320, 640];
+  const source = {
+    src: `/artwork/${kind}-${widths[1]}.webp`,
+    srcSet: widths
+      .map((width) => `/artwork/${kind}-${width}.webp ${width}w`)
+      .join(", "),
+    sizes: sizes[kind],
+    width: widths[1],
+    height: widths[1],
+    loading: priority ? "eager" : "lazy",
+    decoding: "async",
+  } as const;
   return (
-    <img
-      className={`biological-art art-${kind} ${className}`}
-      src={`/artwork/${kind}-${widths[1]}.webp`}
-      srcSet={widths
-        .map((width) => `/artwork/${kind}-${width}.webp ${width}w`)
-        .join(", ")}
-      sizes={sizes[kind]}
-      width={widths[1]}
-      height={widths[1]}
-      alt={labels[kind]}
-      loading={priority ? "eager" : "lazy"}
-      fetchPriority={priority ? "high" : "auto"}
-      decoding="async"
-    />
+    <span
+      className={`bio-illumination bio-${kind}`}
+      data-intensity={intensity[kind]}
+    >
+      <img
+        {...source}
+        className={`biological-art art-${kind}`}
+        alt={labels[kind]}
+        fetchPriority={priority ? "high" : "auto"}
+      />
+      <img {...source} className="bio-bloom" alt="" aria-hidden="true" />
+    </span>
   );
 }
