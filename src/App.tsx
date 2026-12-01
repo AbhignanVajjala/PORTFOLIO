@@ -68,6 +68,22 @@ function Header() {
   const menuToggle = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   useEffect(() => setOpen(false), [location]);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 851px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!(event.target as Element).closest(".site-header")) setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [open]);
   const nav = [
     ["Home", "/#home"],
     ["Projects", "/#projects"],
@@ -362,19 +378,21 @@ function ConferenceEntry({ entry }: { entry: Conference }) {
         )}
         <p>{entry.description}</p>
         {entry.details && <p>{entry.details}</p>}
-        <div className="timeline-actions">
-          {project && (
-            <Link className="timeline-link" to={`/projects/${project.id}`}>
-              View {project.name} project <ArrowUpRight size={14} />
-            </Link>
-          )}
-          {entry.url && (
-            <a className="timeline-link" href={entry.url} {...externalProps}>
-              {entry.linkLabel ?? "Conference website"}{" "}
-              <ArrowUpRight size={14} />
-            </a>
-          )}
-        </div>
+        {(project || entry.url) && (
+          <div className="timeline-actions">
+            {project && (
+              <Link className="timeline-link" to={`/projects/${project.id}`}>
+                View {project.name} project <ArrowUpRight size={14} />
+              </Link>
+            )}
+            {entry.url && (
+              <a className="timeline-link" href={entry.url} {...externalProps}>
+                {entry.linkLabel ?? "Conference website"}{" "}
+                <ArrowUpRight size={14} />
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </Reveal>
   );

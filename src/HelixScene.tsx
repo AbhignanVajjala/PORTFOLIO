@@ -74,7 +74,7 @@ function drawHelix(
     ctx.stroke();
   }
 
-  const segments = mobile ? 110 : 190;
+  const segments = mobile ? 80 : 190;
   // Draw rear segments first, then luminous front segments. Depth controls
   // width and transparency, producing an axial turn rather than a flat spin.
   for (const front of [false, true]) {
@@ -98,7 +98,7 @@ function drawHelix(
         ctx.strokeStyle = opposite
           ? `rgba(105, 194, 220, ${front ? 0.56 + depth * 0.25 : 0.19})`
           : `rgba(125, 246, 225, ${front ? 0.63 + depth * 0.28 : 0.22})`;
-        ctx.shadowBlur = front ? (mobile ? 7 : 14) : 0;
+        ctx.shadowBlur = front && !mobile ? 14 : 0;
         ctx.shadowColor = opposite ? "#5fbad6" : "#5cebdc";
         ctx.stroke();
       }

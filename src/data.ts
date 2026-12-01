@@ -387,7 +387,6 @@ export const conferences: Conference[] = [
       "Presented EXO-TARGET under Health Sciences and Allied Subjects as the sole member of Team PHOENIX.",
     details:
       "Organised by the Association of Indian Universities (AIU) and hosted by Osmania University.",
-    projectId: "exo-target",
     url: "https://projectset.com/anveshan",
     linkLabel: "Participation portal",
   },

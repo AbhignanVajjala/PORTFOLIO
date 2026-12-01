@@ -1,0 +1,417 @@
+/* Responsive composition shared by the homepage and research dossiers.
+   Scientific tables/figures keep their own named, keyboard-scrollable regions. */
+:where(.project-card, .detail-hero-grid, .about-layout, .timeline-item) > * {
+  min-width: 0;
+}
+:where(
+  .project-short,
+  .detail-sections,
+  .software-project,
+  .toolkit-row,
+  .timeline-body
+) {
+  overflow-wrap: anywhere;
+}
+.button svg,
+.text-link svg,
+.timeline-link svg,
+.contact-email svg {
+  flex-shrink: 0;
+}
+.mobile-nav {
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (min-width: 851px) {
+  .mobile-nav:not([hidden]) {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .detail-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .detail-hero h1 {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 850px) {
+  .text-link,
+  .timeline-link {
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  html {
+    scroll-padding-top: 96px;
+  }
+  .detail-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .header-inner {
+    justify-content: space-between;
+  }
+  .brand {
+    flex: 1;
+    min-width: 0;
+  }
+  .brand-descriptor {
+    width: auto;
+    max-width: 200px;
+  }
+  .brand-divider {
+    flex-shrink: 0;
+  }
+  .mobile-nav a {
+    min-height: 48px;
+  }
+  .site-header {
+    backdrop-filter: none;
+    background: #061522;
+  }
+  .section {
+    padding-block: 72px;
+  }
+  .hero-layout {
+    padding-block: 60px 68px;
+  }
+  .hero-actions,
+  .project-actions {
+    flex-wrap: wrap;
+  }
+  .project-actions .text-link,
+  .timeline-link,
+  .toolkit-evidence,
+  .rosalind-practice a,
+  .contact-socials a,
+  .footer-main nav a,
+  .footer-bottom a,
+  .back-link,
+  .research-figure figcaption a,
+  .figure-source a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .project-card {
+    min-height: 0;
+  }
+  .project-graphic {
+    min-height: 0;
+  }
+  .project-graphic .scientific-visual {
+    min-height: 0;
+  }
+  .project-graphic svg {
+    max-height: 280px;
+  }
+  .detail-sidebar {
+    gap: 6px 16px;
+  }
+  .detail-sidebar a {
+    font-size: 14px;
+  }
+  .timeline-item {
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 0 16px;
+    min-height: 0;
+  }
+  .timeline-axis {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .timeline-date {
+    grid-column: 2;
+    margin-bottom: 12px;
+  }
+  .timeline-body {
+    grid-column: 2;
+  }
+  .timeline-title-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .timeline-body h3 {
+    width: 100%;
+  }
+  .timeline-actions {
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+  .status-pill {
+    margin: 0 0 12px;
+  }
+  .next-project {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .next-project > a {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .next-project > a svg {
+    flex-shrink: 0;
+  }
+  .footer-bottom div {
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+}
+@media (max-width: 600px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .brand {
+    gap: 9px;
+  }
+  .brand-mark {
+    font-size: 27px;
+  }
+  .brand-descriptor {
+    max-width: 170px;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+  }
+  .section {
+    padding-block: 56px;
+  }
+  .projects-section {
+    padding-bottom: 56px;
+  }
+  .about-section {
+    padding-top: 56px;
+  }
+  .section-heading {
+    margin-bottom: 28px;
+  }
+  .section-heading h2 {
+    font-size: clamp(30px, 8.2vw, 44px);
+    line-height: 1.2;
+    letter-spacing: -1.2px;
+  }
+  .section-heading p {
+    line-height: 1.65;
+  }
+  .hero-layout {
+    padding-block: 44px 52px;
+  }
+  .hero-name {
+    font-size: clamp(27px, 7.5vw, 34px);
+    margin-bottom: 20px;
+  }
+  .hero h2 {
+    font-size: clamp(32px, 8.5vw, 48px);
+    line-height: 1.16;
+    letter-spacing: -1.2px;
+  }
+  .hero-descriptor {
+    margin-top: 22px;
+    font-size: 14px;
+  }
+  .hero-intro {
+    font-size: 16px;
+  }
+  .hero-actions {
+    width: 100%;
+    margin-top: 24px;
+    gap: 10px;
+  }
+  .hero-actions .button {
+    min-height: 48px;
+  }
+  .project-list {
+    gap: 20px;
+  }
+  .project-card {
+    border-radius: 14px;
+  }
+  .project-card-content {
+    padding: 22px;
+    gap: 22px;
+  }
+  .project-card h3 {
+    font-size: clamp(32px, 9vw, 48px);
+    letter-spacing: -1.2px;
+    overflow-wrap: normal;
+  }
+  .project-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .project-actions .button {
+    min-height: 48px;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 12px 16px;
+  }
+  .project-actions .text-link {
+    font-size: 14px;
+    width: fit-content;
+    margin: 0;
+  }
+  .project-graphic {
+    padding: 16px;
+  }
+  .project-graphic svg {
+    max-height: 220px;
+  }
+  .visual-label {
+    gap: 12px;
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+  .software-project {
+    padding: 22px;
+    gap: 16px;
+  }
+  .software-project h3 {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  .software-project p {
+    font-size: 16px;
+  }
+  .interest-row {
+    gap: 14px;
+    font-size: 15px;
+  }
+  .interest-row svg {
+    flex-shrink: 0;
+  }
+  .timeline-item {
+    gap: 0 12px;
+    padding-block: 24px;
+  }
+  .timeline-body h3,
+  .timeline-compact .timeline-body h3 {
+    font-size: 19px;
+    line-height: 1.4;
+  }
+  .timeline-body p,
+  .timeline-compact .timeline-body p {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .timeline-link {
+    font-size: 14px;
+  }
+  .toolkit-row {
+    padding-inline: 0;
+  }
+  .toolkit-row p {
+    font-size: 16px;
+  }
+  .rosalind-practice {
+    gap: 4px 16px;
+  }
+  .rosalind-practice p {
+    flex-wrap: wrap;
+    line-height: 1.6;
+  }
+  .contact-content {
+    padding-block: 60px;
+  }
+  .contact-content h2 {
+    font-size: clamp(44px, 12vw, 62px);
+    letter-spacing: -2px;
+  }
+  .contact-socials {
+    gap: 6px 20px;
+    margin-top: 24px;
+  }
+  .contact-email {
+    font-size: clamp(15px, 4.3vw, 22px);
+    min-height: 44px;
+  }
+  .footer-main {
+    padding-block: 32px;
+    gap: 20px;
+  }
+  .footer-name {
+    font-size: 24px;
+  }
+  .footer-main nav {
+    gap: 4px 20px;
+  }
+  .footer-bottom {
+    gap: 10px;
+    padding-block: 20px;
+  }
+  .footer-bottom > span {
+    width: 100%;
+  }
+  .detail-hero .wrap {
+    padding-top: 24px;
+  }
+  .detail-hero-grid {
+    padding-block: 24px 40px;
+    gap: 28px;
+  }
+  .detail-hero h1 {
+    font-size: clamp(36px, 10.5vw, 58px);
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    overflow-wrap: normal;
+  }
+  .detail-software .detail-hero h1 {
+    font-size: clamp(32px, 9vw, 48px);
+    overflow-wrap: anywhere;
+  }
+  .detail-lede {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .detail-content {
+    padding-block: 36px 48px;
+    gap: 28px;
+  }
+  .detail-sections h2 {
+    font-size: clamp(26px, 7vw, 32px);
+    letter-spacing: -0.6px;
+  }
+  .detail-sections p,
+  .detail-list li {
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .detail-sections .big-statement {
+    font-size: 21px;
+  }
+  .method-grid li,
+  .software-summary {
+    padding: 20px;
+  }
+  .finding-values div {
+    flex-wrap: wrap;
+  }
+  .finding-values dd {
+    overflow-wrap: anywhere;
+  }
+  .research-figure {
+    margin-block: 20px;
+  }
+  .research-figure figcaption a {
+    padding-block: 6px;
+  }
+  .next-project {
+    padding-block: 24px 44px;
+  }
+  .next-project > a {
+    font-size: 23px;
+    line-height: 1.4;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .project-card:hover,
+  .project-card:focus-within,
+  .project-card:hover .project-graphic svg,
+  .project-card:focus-within .project-graphic svg {
+    transform: none;
+    filter: none;
+  }
+  .toolkit-row:hover {
+    padding-left: 0;
+  }
+}

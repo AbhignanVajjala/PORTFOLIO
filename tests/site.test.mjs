@@ -88,3 +88,15 @@ test("generated findings and figure assets are present before client JavaScript 
     assert.equal(bytes.readUInt32BE(16), 1280);
   }
 });
+
+test("ANVESHAN retains its event information without linking the later project", () => {
+  const entry = home
+    .split('<time class="timeline-date" dateTime="2026-11-13">')[1]
+    .split('<time class="timeline-date" dateTime="2026-11-26">')[0];
+  assert.match(entry, /AIU ANVESHAN/);
+  assert.match(entry, /sole member of Team PHOENIX/);
+  assert.match(entry, /https:\/\/projectset.com\/anveshan/);
+  assert.doesNotMatch(entry, /href="[^"\s]*(?:exo-target|tnbc-project)/);
+  assert.match(home, /href="\/projects\/exo-target"/);
+  assert.match(read("dist/projects/exo-target.html"), /Interactive Demo/);
+});
