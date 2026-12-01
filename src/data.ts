@@ -417,6 +417,7 @@ export const interests = [
 export const toolkit = [
   {
     category: "Scientific Python",
+    visual: "matrix",
     items:
       "Python, pandas and NumPy for evidence integration, table checks and numerical workflows.",
     evidence: "Scoring scripts",
@@ -424,6 +425,7 @@ export const toolkit = [
   },
   {
     category: "Metabolic models",
+    visual: "mitochondrion",
     items:
       "FBA and constraint-based scenario interpretation in iRH783 and iHK1487. Original solver runs remain incompletely reproducible.",
     evidence: "Source and scope",
@@ -431,6 +433,7 @@ export const toolkit = [
   },
   {
     category: "Structural Bioinformatics",
+    visual: "protein",
     items:
       "AlphaFold confidence, PRODIGY energetics, STRING evidence and UniProt-based surface-feasibility assessment.",
     evidence: "Feasibility workflow",
@@ -438,6 +441,7 @@ export const toolkit = [
   },
   {
     category: "Workflow validation",
+    visual: "validation",
     items:
       "Count-scale, sample-identity, design-rank and replication checks in Python. RNA-seq and multi-omics examples use synthetic data.",
     evidence: "Executable validators",
@@ -445,9 +449,10 @@ export const toolkit = [
   },
   {
     category: "Research interfaces",
+    visual: "interface",
     items:
       "React, TypeScript, Git/GitHub and scientific visualization for inspecting model outputs and communicating their limits.",
     evidence: "Interactive implementation",
     url: `${fluxSource}/src/components/EcoliLab.tsx`,
   },
-];
+] as const;

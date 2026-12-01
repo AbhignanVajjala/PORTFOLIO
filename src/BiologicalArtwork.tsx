@@ -37,9 +37,11 @@ const lighting = {
 export function BiologicalArtwork({
   kind,
   priority = false,
+  displaySizes = sizes[kind],
 }: {
   kind: ArtworkKind;
   priority?: boolean;
+  displaySizes?: string;
 }) {
   const filterId = useId();
   const { near, medium, gain } = lighting[kind];
@@ -49,7 +51,7 @@ export function BiologicalArtwork({
     srcSet: widths
       .map((width) => `/artwork/${kind}-${width}.webp ${width}w`)
       .join(", "),
-    sizes: sizes[kind],
+    sizes: displaySizes,
     width: widths[1],
     height: widths[1],
     loading: priority ? "eager" : "lazy",

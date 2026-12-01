@@ -32,7 +32,7 @@ import {
   type Conference,
   type Project,
 } from "./data";
-import { FluxVisual, Reveal, SectionHeading } from "./Visuals";
+import { FluxVisual, Reveal, SectionHeading, ToolkitVisual } from "./Visuals";
 import { BiologicalArtwork } from "./BiologicalArtwork";
 import { HelixScene } from "./HelixScene";
 import { siteMetadata } from "./seo";
@@ -370,25 +370,15 @@ function About() {
 function ConferenceEntry({ entry }: { entry: Conference }) {
   const project = projects.find((item) => item.id === entry.projectId);
   return (
-    <Reveal
+    <li
       className={`timeline-item ${entry.featured ? "timeline-featured" : "timeline-compact"}`}
     >
-      <div className="timeline-axis">
-        <span className="timeline-dot" />
-        <span className="timeline-line" />
-      </div>
+      <span className="timeline-dot" aria-hidden="true" />
       <time className="timeline-date" dateTime={entry.startDate}>
         {entry.date}
       </time>
       <div className="timeline-body">
-        <div className="timeline-title-row">
-          <h3>{entry.title}</h3>
-          <span
-            className={`status-pill status-${entry.status.toLowerCase().replaceAll(" ", "-")}`}
-          >
-            {entry.status}
-          </span>
-        </div>
+        <h3>{entry.title}</h3>
         <p className="timeline-venue">{entry.venue}</p>
         {entry.presentationType && (
           <p className="acceptance-type">
@@ -397,6 +387,13 @@ function ConferenceEntry({ entry }: { entry: Conference }) {
         )}
         <p>{entry.description}</p>
         {entry.details && <p>{entry.details}</p>}
+      </div>
+      <div className="timeline-aside">
+        <span
+          className={`status-pill status-${entry.status.toLowerCase().replaceAll(" ", "-")}`}
+        >
+          {entry.status}
+        </span>
         {(project || entry.url) && (
           <div className="timeline-actions">
             {project && (
@@ -413,7 +410,7 @@ function ConferenceEntry({ entry }: { entry: Conference }) {
           </div>
         )}
       </div>
-    </Reveal>
+    </li>
   );
 }
 
@@ -426,11 +423,15 @@ function Research() {
           title="Conversations beyond the lab."
           intro="Research abstract acceptances and presentations, alongside conference participation."
         />
-        <div className="timeline" aria-label="Research and conference timeline">
+        <ol
+          className="timeline"
+          role="list"
+          aria-label="Research and conference timeline"
+        >
           {conferences.map((entry) => (
             <ConferenceEntry entry={entry} key={entry.title} />
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
@@ -438,7 +439,7 @@ function Research() {
 
 function Toolkit() {
   return (
-    <section className="section toolkit-section" id="toolkit">
+    <section className="section toolkit-section" id="toolkit" tabIndex={-1}>
       <div className="wrap">
         <SectionHeading
           eyebrow="TOOLS & METHODS"
@@ -446,12 +447,9 @@ function Toolkit() {
         />
         <div className="toolkit-list">
           {toolkit.map((item) => (
-            <Reveal
-              className={`toolkit-row ${item.category === "Metabolic models" ? "toolkit-metabolism" : ""}`}
-              key={item.category}
-            >
+            <div className="toolkit-row" key={item.category}>
               <h3>{item.category}</h3>
-              <div>
+              <div className="toolkit-copy">
                 <p>{item.items}</p>
                 <a
                   className="toolkit-evidence"
@@ -461,10 +459,8 @@ function Toolkit() {
                   {item.evidence} <ArrowUpRight size={14} />
                 </a>
               </div>
-              {item.category === "Metabolic models" && (
-                <BiologicalArtwork kind="mitochondrion" />
-              )}
-            </Reveal>
+              <ToolkitVisual kind={item.visual} />
+            </div>
           ))}
         </div>
         <div className="rosalind-practice">

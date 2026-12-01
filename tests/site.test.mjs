@@ -101,6 +101,46 @@ test("ANVESHAN retains its event information without linking the later project",
   assert.match(read("dist/projects/exo-target.html"), /Interactive Demo/);
 });
 
+test("the toolkit renders a visual and the original evidence link for each category", () => {
+  const rows = [
+    ...home.matchAll(
+      /<div class="toolkit-row">([\s\S]*?)(?=<div class="toolkit-row">|<div class="rosalind-practice">)/g,
+    ),
+  ].map((match) => match[1]);
+  const expected = [
+    [
+      "Scientific Python",
+      "/scoring/final_interpretation.py",
+      "toolkit-schematic",
+    ],
+    ["Metabolic models", "/docs/DATA_PROVENANCE.md", "art-mitochondrion"],
+    ["Structural Bioinformatics", "/scoring/build_bs.py", "art-protein"],
+    [
+      "Workflow validation",
+      "/src/bioskills/validators.py",
+      "toolkit-schematic",
+    ],
+    [
+      "Research interfaces",
+      "/src/components/EcoliLab.tsx",
+      "toolkit-schematic",
+    ],
+  ];
+  assert.equal(rows.length, expected.length);
+  for (const [index, [category, evidencePath, visual]] of expected.entries()) {
+    assert.ok(rows[index].includes(`<h3>${category}</h3>`));
+    assert.ok(rows[index].includes(`${evidencePath}"`));
+    assert.equal(
+      (rows[index].match(/class="toolkit-visual"/g) ?? []).length,
+      1,
+    );
+    assert.ok(rows[index].includes(visual));
+  }
+  assert.ok(
+    rows[1].includes("Original solver runs remain incompletely reproducible."),
+  );
+});
+
 test("all six biological artwork categories ship locally with evidence boundaries", () => {
   const artwork = [
     "dna",
