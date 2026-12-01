@@ -32,7 +32,9 @@ import {
   type Conference,
   type Project,
 } from "./data";
-import { FluxVisual, ProteinVisual, Reveal, SectionHeading } from "./Visuals";
+import { FluxVisual, Reveal, SectionHeading } from "./Visuals";
+import { BiologicalArtwork } from "./BiologicalArtwork";
+import { HelixScene } from "./HelixScene";
 import { siteMetadata } from "./seo";
 import { RankingEvidence, ResearchFigure } from "./ResearchEvidence";
 
@@ -77,6 +79,9 @@ function Header() {
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
+  const isCurrent = (url: string) =>
+    (url === "/#projects" && location.pathname.startsWith("/projects/")) ||
+    (location.pathname === "/" && (location.hash || "#home") === url.slice(1));
   const nav = [
     ["Home", "/#home"],
     ["Projects", "/#projects"],
@@ -111,7 +116,11 @@ function Header() {
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           {nav.map(([label, url]) => (
-            <Link to={url} key={label}>
+            <Link
+              to={url}
+              key={label}
+              aria-current={isCurrent(url) ? "location" : undefined}
+            >
               {label}
             </Link>
           ))}
@@ -138,7 +147,12 @@ function Header() {
         hidden={!open}
       >
         {nav.map(([label, url]) => (
-          <Link to={url} onClick={() => setOpen(false)} key={label}>
+          <Link
+            to={url}
+            onClick={() => setOpen(false)}
+            key={label}
+            aria-current={isCurrent(url) ? "location" : undefined}
+          >
             {label}
             <ArrowUpRight size={16} />
           </Link>
@@ -249,7 +263,16 @@ function ProjectCard({ project }: { project: Project }) {
           </div>
         </div>
         <div className="project-graphic">
-          {project.id === "exo-target" ? <ProteinVisual /> : <FluxVisual />}
+          {project.id === "exo-target" ? (
+            <BiologicalArtwork kind="vesicles" />
+          ) : (
+            <FluxVisual />
+          )}
+          {project.id === "exo-target" && (
+            <span className="art-caption">
+              Extracellular vesicles · illustrative artwork
+            </span>
+          )}
         </div>
       </article>
     </Reveal>
@@ -261,6 +284,7 @@ function Hero() {
     <section className="hero" id="home" tabIndex={-1}>
       <div className="wrap hero-layout">
         <div className="hero-copy">
+          <p className="eyebrow">COMPUTATIONAL BIOLOGY &amp; RESEARCH</p>
           <h1 className="hero-name">Abhignan Vajjala</h1>
           <h2>
             Exploring <em>biological systems</em> through computation
@@ -281,19 +305,7 @@ function Hero() {
             </a>
           </div>
         </div>
-        <nav className="research-index" aria-label="Research index">
-          <span className="eyebrow">RESEARCH INDEX</span>
-          {projects.map((project, index) => (
-            <Link to={`/projects/${project.id}`} key={project.id}>
-              <span className="index-number">0{index + 1}</span>
-              <span>
-                <strong>{project.name}</strong>
-                <small>{project.category}</small>
-              </span>
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </Link>
-          ))}
-        </nav>
+        <HelixScene />
       </div>
     </section>
   );
@@ -310,6 +322,7 @@ function About() {
             title="Curiosity, made computational."
           />
           <Reveal className="about-copy">
+            <BiologicalArtwork kind="nuclei" />
             <p>
               I’m pursuing a B.Tech in Biotechnology at {person.institute} (VNR
               VJIET) in Hyderabad, India.
@@ -352,6 +365,12 @@ function About() {
               );
             })}
           </div>
+          <figure className="cellular-context">
+            <BiologicalArtwork kind="golgi-er" />
+            <figcaption>
+              Golgi &amp; ER · illustrative cellular context
+            </figcaption>
+          </figure>
         </Reveal>
       </div>
     </section>
@@ -437,7 +456,10 @@ function Toolkit() {
         />
         <div className="toolkit-list">
           {toolkit.map((item) => (
-            <Reveal className="toolkit-row" key={item.category}>
+            <Reveal
+              className={`toolkit-row ${item.category === "Metabolic models" ? "toolkit-metabolism" : ""}`}
+              key={item.category}
+            >
               <h3>{item.category}</h3>
               <div>
                 <p>{item.items}</p>
@@ -449,6 +471,16 @@ function Toolkit() {
                   {item.evidence} <ArrowUpRight size={14} />
                 </a>
               </div>
+              {item.category === "Metabolic models" && (
+                <figure className="metabolism-context">
+                  <BiologicalArtwork kind="mitochondrion" />
+                  <figcaption>
+                    General cellular-metabolism illustration.
+                    <br />
+                    The modeled bacteria have no mitochondria.
+                  </figcaption>
+                </figure>
+              )}
             </Reveal>
           ))}
         </div>
@@ -525,6 +557,16 @@ export function Home() {
             <div>
               <span className="eyebrow">RESEARCH SOFTWARE</span>
               <h3>{projects[2].name}</h3>
+              <div
+                className="workflow-strip"
+                aria-label="Illustrative validation workflow"
+              >
+                <span>Inputs</span>
+                <ArrowRight size={14} aria-hidden="true" />
+                <span>Checks</span>
+                <ArrowRight size={14} aria-hidden="true" />
+                <span>Reports</span>
+              </div>
               <p>{projects[2].short}</p>
             </div>
             <Link className="text-link" to={`/projects/${projects[2].id}`}>
@@ -578,6 +620,14 @@ function ProjectDetail({ project }: { project: Project }) {
               <p className="detail-category">{project.category}</p>
               <p className="detail-lede">{project.overview}</p>
               <ProjectLinks project={project} detail />
+              {project.id === "exo-target" && (
+                <div className="detail-vesicles">
+                  <BiologicalArtwork kind="vesicles" />
+                  <span className="art-caption">
+                    Illustrative vesicles, not experimental observations
+                  </span>
+                </div>
+              )}
             </div>
             <div className="detail-visual">
               {project.heroFigure ? (
@@ -618,7 +668,18 @@ function ProjectDetail({ project }: { project: Project }) {
           </section>
           <section id="methods" tabIndex={-1}>
             <h2>Methods</h2>
-            <p>{project.methodsIntro}</p>
+            <div className="method-intro">
+              <p>{project.methodsIntro}</p>
+              {project.id === "exo-target" && (
+                <figure className="method-protein">
+                  <BiologicalArtwork kind="protein" />
+                  <figcaption>
+                    Illustrative protein fold. The supplied predicted complex is
+                    shown separately above.
+                  </figcaption>
+                </figure>
+              )}
+            </div>
             <ol className="method-grid" aria-label="Method overview">
               {project.methods.map(({ title, text }) => (
                 <li key={title}>

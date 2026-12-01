@@ -384,7 +384,7 @@ export const conferences: Conference[] = [
       "University College of Engineering, Osmania University · Hyderabad, India",
     status: "Participated",
     description:
-      "Presented EXO-TARGET under Health Sciences and Allied Subjects as the sole member of Team PHOENIX.",
+      "Presented the earlier research concept that subsequently evolved into EXO-TARGET, under Health Sciences and Allied Subjects, as the sole member of Team PHOENIX.",
     details:
       "Organised by the Association of Indian Universities (AIU) and hosted by Osmania University.",
     url: "https://projectset.com/anveshan",

@@ -1,0 +1,66 @@
+{
+  "created": "2026-12-01",
+  "referenceUsage": "User-provided images were visual direction only. No screenshot crops are used.",
+  "assets": [
+    {
+      "name": "dna",
+      "prompt": "Use case: stylized-concept. Create one original premium 3D biological illustration for a computational biology portfolio, NOT a website mockup. Detailed dimensional biological surfaces, electric cyan #00D9FF rim lighting, deep electric-blue interiors, a few near-white cyan highlights, restrained atmospheric bloom. Pure true-black #000000 background with clean black margins, no rectangular frame, no text, labels, watermark or border. Inspired by high-end molecular visualization and luminous microscopy artwork. Not a flat icon, simple line drawing or cartoon. One composition, square 1024x1024. Subject: A large DNA double helix as the single subject, two intertwining double-stranded sugar-phosphate backbones with densely detailed molecular/beaded surface, many individually visible paired base-pair rungs following a convincing helix, receding three-dimensional perspective, sweeping diagonally bottom-left to top-right through 2.5 turns. Cyan illuminated front strand, deeply blue shaded rear strand, sophisticated fine granular surface texture. Leave at least 8 percent black margins on every side; whole structure visible, elegantly framed.",
+      "sourceFile": "exec-f528d0fb-8946-444a-863f-3738d0a36a13.png",
+      "generator": "Built-in image_gen tool",
+      "role": "Original illustrative artwork; not research evidence",
+      "sourceSha256": "e8d0ecaffc0b3ee3af66079c067d43e5c3b096d0e70bf06998d46da6b76dd53c",
+      "derivatives": ["dna-480.webp", "dna-960.webp"],
+      "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
+    },
+    {
+      "name": "mitochondrion",
+      "prompt": "Use case: stylized-concept. Create one original premium 3D biological illustration for a computational biology portfolio, NOT a website mockup. Detailed dimensional biological surfaces, electric cyan #00D9FF rim lighting, deep electric-blue interiors, a few near-white cyan highlights, restrained atmospheric bloom. Pure true-black #000000 background with clean black margins, no rectangular frame, no text, labels, watermark or border. Inspired by high-end molecular visualization and luminous microscopy artwork. Not a flat icon, simple line drawing or cartoon. One composition, square 1024x1024. Subject: A single three-dimensional mitochondrion, oblong bean-shaped outer membrane with a cutaway exposing many dense folded internal cristae, realistic fine membrane texture and translucent cyan edges. Internal blue and subtle blue-violet illumination permitted inside this organelle only. Oblique three-quarter view, fully visible, centered, scientific rather than cute. The subject is illustrative general cellular metabolism, not a bacterium.",
+      "sourceFile": "exec-e4676b05-3296-417e-97c2-bce1b7bd21ac.png",
+      "generator": "Built-in image_gen tool",
+      "role": "Original illustrative artwork; not research evidence",
+      "sourceSha256": "605594cf18f83b1c1edebee6657e5dbdf902687d68f21cf8c4ce79d7a83626bd",
+      "derivatives": ["mitochondrion-320.webp", "mitochondrion-640.webp"],
+      "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
+    },
+    {
+      "name": "vesicles",
+      "prompt": "Use case: stylized-concept. Create one original premium 3D biological illustration for a computational biology portfolio, NOT a website mockup. Detailed dimensional biological surfaces, electric cyan #00D9FF rim lighting, deep electric-blue interiors, a few near-white cyan highlights, restrained atmospheric bloom. Pure true-black #000000 background with clean black margins, no rectangular frame, no text, labels, watermark or border. Inspired by high-end molecular visualization and luminous microscopy artwork. Not a flat icon, simple line drawing or cartoon. One composition, square 1024x1024. Subject: Extracellular vesicles: one prominent central spherical membrane vesicle with highly detailed lipid-like corrugated textured surface, rim-lit electric cyan, shadowed blue interior, accompanied by two smaller vesicles receding into darkness. Three-dimensional high-detail electron-microscopy-inspired membrane relief, not smooth glass bubbles. Minimal surrounding speckle restricted immediately around objects, no broad particle background. Whole composition centered and fully visible.",
+      "sourceFile": "exec-dde79bf8-78e5-4cb5-a1bf-0a5890077b66.png",
+      "generator": "Built-in image_gen tool",
+      "role": "Original illustrative artwork; not research evidence",
+      "sourceSha256": "62063c1be33cd7914ff9b7c0c47c3c352bd8373cb68adba2f2fcf4d897017b12",
+      "derivatives": ["vesicles-320.webp", "vesicles-640.webp"],
+      "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
+    },
+    {
+      "name": "protein",
+      "prompt": "Use case: stylized-concept. Create one original premium 3D biological illustration for a computational biology portfolio, NOT a website mockup. Detailed dimensional biological surfaces, electric cyan #00D9FF rim lighting, deep electric-blue interiors, a few near-white cyan highlights, restrained atmospheric bloom. Pure true-black #000000 background with clean black margins, no rectangular frame, no text, labels, watermark or border. Inspired by high-end molecular visualization and luminous microscopy artwork. Not a flat icon, simple line drawing or cartoon. One composition, square 1024x1024. Subject: One compact folded protein ribbon structure, recognizable intertwined alpha-helices and linking loops, broad dimensional ribbon geometry, cyan-lit edges and rich deep blue shaded ribbon faces. Three-quarter molecular rendering, elegant complex fold, no random tangled thin line. Entire protein centered and fully visible. This is an illustrative protein, no particular protein identity claimed.",
+      "sourceFile": "exec-95115cb8-8125-4587-a68f-97261dee6f33.png",
+      "generator": "Built-in image_gen tool",
+      "role": "Original illustrative artwork; not research evidence",
+      "sourceSha256": "bb7c07367f815512d4f05837519bb07a68ce2c4fadab479e12ca958a4d136614",
+      "derivatives": ["protein-320.webp", "protein-640.webp"],
+      "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
+    },
+    {
+      "name": "golgi-er",
+      "prompt": "Use case: stylized-concept. Create one original premium 3D biological illustration for a computational biology portfolio, NOT a website mockup. Detailed dimensional biological surfaces, electric cyan #00D9FF rim lighting, deep electric-blue interiors, a few near-white cyan highlights, restrained atmospheric bloom. Pure true-black #000000 background with clean black margins, no rectangular frame, no text, labels, watermark or border. Inspired by high-end molecular visualization and luminous microscopy artwork. Not a flat icon, simple line drawing or cartoon. One composition, square 1024x1024. Subject: An isolated detailed composition of Golgi apparatus and adjoining endoplasmic reticulum. Recognizable stack of flattened curved membrane cisternae with luminous cyan edges, dense curved ER membrane tubules and a few budding vesicles; dimensional layered membrane surfaces, fine texture, deep blue internal shadows. No other organelles, no whole-cell circle. Compact centered composition, fully visible, genuine sophisticated cellular artwork.",
+      "sourceFile": "exec-710dc4b1-d7bc-465f-8b78-7346b8b5bfc1.png",
+      "generator": "Built-in image_gen tool",
+      "role": "Original illustrative artwork; not research evidence",
+      "sourceSha256": "e96d01aac536e8a9755de745ef038f14fff7840a7ef2d4697d7c315fe88f905d",
+      "derivatives": ["golgi-er-320.webp", "golgi-er-640.webp"],
+      "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
+    },
+    {
+      "name": "nuclei",
+      "prompt": "Use case: stylized-concept. Create one original premium 3D biological illustration for a computational biology portfolio, NOT a website mockup. Detailed dimensional biological surfaces, electric cyan #00D9FF rim lighting, deep electric-blue interiors, a few near-white cyan highlights, restrained atmospheric bloom. Pure true-black #000000 background with clean black margins, no rectangular frame, no text, labels, watermark or border. Inspired by high-end molecular visualization and luminous microscopy artwork. Not a flat icon, simple line drawing or cartoon. One composition, square 1024x1024. Subject: A fluorescence-microscopy-inspired artistic composition of two three-dimensional cellular nuclei, rounded gently irregular boundaries, cyan fluorescence across a finely granular chromatin-like interior with brighter scattered internal foci. One larger and one smaller oval nucleus, soft cyan rim light and deep blue interior shading, isolated on black. NOT an actual microscopy record and no specimen/technique labels. Subdued light, rich internal texture, no smooth flat circles.",
+      "sourceFile": "exec-3d087944-28a8-40c3-b760-7e8ee0508e34.png",
+      "generator": "Built-in image_gen tool",
+      "role": "Original illustrative artwork; not research evidence",
+      "sourceSha256": "334d5723ef40378c0b26170028321e9787366856ce8f5877c8a76c6cf750c6e8",
+      "derivatives": ["nuclei-320.webp", "nuclei-640.webp"],
+      "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
+    }
+  ]
+}

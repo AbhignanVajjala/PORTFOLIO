@@ -1,0 +1,18 @@
+# Biological artwork provenance
+
+Created December 1, 2026 using the built-in image-generation tool. These are original generated illustrations, inspired by the user-supplied biological reference board and black/cyan lighting reference. No reference screenshot was cropped, republished, or used as a production image. No third-party stock images or hotlinks are used.
+
+The complete final prompt set, generated source filenames, source SHA-256 hashes, and derivative filenames are in [provenance.json](provenance.json). Original PNGs remain in the image-generation output library; production WebP derivatives are checked into this directory. Conversion preserves the generated compositions and colors, resizes with LANCZOS, and encodes WebP at quality 88. All six categories have two responsive sizes. The DNA is prioritized; supporting artwork loads lazily with intrinsic dimensions to reserve layout space.
+
+| Asset                          | Placement                                                        | Evidence boundary                                                                                  |
+| ------------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `dna-{480,960}.webp`           | Hero right on desktop, centered after text and actions on mobile | Illustrative double helix, not a sequence-specific model                                           |
+| `vesicles-{320,640}.webp`      | EXO-TARGET preview and dossier introduction                      | Illustrative membrane surfaces, not observed vesicles                                              |
+| `mitochondrion-{320,640}.webp` | General technical expertise / cellular-metabolism context        | Not part of FLUXNOVA's bacterial anatomy or results; the modeled bacteria have no mitochondria     |
+| `protein-{320,640}.webp`       | EXO-TARGET methodology section                                   | Illustrative protein fold; the genuine supplied prediction is displayed separately with its source |
+| `golgi-er-{320,640}.webp`      | Outer edge of the About / biological interests area              | Illustrative cellular context, not a specimen or research output                                   |
+| `nuclei-{320,640}.webp`        | Beside the biography                                             | Artistic fluorescence-inspired nuclei, not experimental microscopy                                 |
+
+The new assets use dimensional texture, cyan rim light and blue interiors, with black margins blending into the page. The lighting reference informed localized hero illumination and one peripheral contact membrane, rather than concentric-ring wallpaper. The original scroll-to-phase mapping, smoothing, off-screen pause and reduced-motion behavior were recovered from `a640c1b`; the previous procedural line drawing was replaced by the detailed generated DNA. Motion is a restrained raster tilt/lift, not physically accurate axial molecular rotation. Disabling motion leaves all artwork visible.
+
+These are stylized generated biological concepts, not validated anatomical reconstructions. No exact species, protein identity, microscopy technique, experimentally observed structure, or biological result is claimed. Generated artwork is not covered by a borrowed stock-image license; no third-party ownership or exclusive copyright claim is made here. The self-hosted fonts retain their upstream OFL licenses, mirrored in [fonts/licenses](../fonts/licenses/). Actual research figures retain their original provenance, colors, captions and interpretation.

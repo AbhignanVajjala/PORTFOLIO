@@ -100,3 +100,28 @@ test("ANVESHAN retains its event information without linking the later project",
   assert.match(home, /href="\/projects\/exo-target"/);
   assert.match(read("dist/projects/exo-target.html"), /Interactive Demo/);
 });
+
+test("all six biological artwork categories ship locally with evidence boundaries", () => {
+  const artwork = [
+    "dna",
+    "vesicles",
+    "mitochondrion",
+    "protein",
+    "golgi-er",
+    "nuclei",
+  ];
+  const exo = read("dist/projects/exo-target.html");
+  for (const kind of artwork) {
+    for (const width of kind === "dna" ? [480, 960] : [320, 640]) {
+      const bytes = readFileSync(
+        new URL(`dist/artwork/${kind}-${width}.webp`, root),
+      );
+      assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
+      assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+    }
+    assert.ok((kind === "protein" ? exo : home).includes(`art-${kind}`));
+  }
+  assert.match(home, /The modeled bacteria have no mitochondria/);
+  assert.match(exo, /Illustrative protein fold/);
+  assert.ok(!read("dist/projects/fluxnova.html").includes("art-mitochondrion"));
+});
