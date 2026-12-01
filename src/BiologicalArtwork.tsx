@@ -25,12 +25,12 @@ const sizes: Record<ArtworkKind, string> = {
 };
 
 const lighting = {
-  dna: { near: 0.008, medium: 0.033, gain: 3.2 },
-  vesicles: { near: 0.011, medium: 0.044, gain: 2.8 },
-  mitochondrion: { near: 0.014, medium: 0.045, gain: 2.35 },
-  protein: { near: 0.012, medium: 0.041, gain: 2.2 },
-  "golgi-er": { near: 0.015, medium: 0.05, gain: 2.65 },
-  nuclei: { near: 0.016, medium: 0.048, gain: 2.75 },
+  dna: { near: 0.009, medium: 0.038, gain: 3.55 },
+  vesicles: { near: 0.014, medium: 0.05, gain: 3.1 },
+  mitochondrion: { near: 0.014, medium: 0.05, gain: 2.65 },
+  protein: { near: 0.012, medium: 0.044, gain: 2.5 },
+  "golgi-er": { near: 0.016, medium: 0.06, gain: 2.85 },
+  nuclei: { near: 0.014, medium: 0.055, gain: 2.95 },
 } satisfies Record<ArtworkKind, { near: number; medium: number; gain: number }>;
 
 /** Original generated artwork. Scientific figures use ResearchFigure separately. */
@@ -60,10 +60,10 @@ export function BiologicalArtwork({
       <svg className="bio-filter" width="0" height="0" aria-hidden="true">
         <filter
           id={filterId}
-          x="-25%"
-          y="-25%"
-          width="150%"
-          height="150%"
+          x="-35%"
+          y="-35%"
+          width="170%"
+          height="170%"
           primitiveUnits="objectBoundingBox"
           colorInterpolationFilters="sRGB"
         >
@@ -71,8 +71,8 @@ export function BiologicalArtwork({
           <feColorMatrix
             in="SourceGraphic"
             type="matrix"
-            values={`0 0 0 0 0.64
-                     0 0 0 0 0.98
+            values={`0 0 0 0 0.78
+                     0 0 0 0 0.99
                      0 0 0 0 1
                      ${0.2 * gain} ${0.72 * gain} ${0.08 * gain} 0 ${-0.27 * gain}`}
             result="emission"
@@ -85,7 +85,16 @@ export function BiologicalArtwork({
             result="cyan"
           />
           <feGaussianBlur in="cyan" stdDeviation={medium} result="medium" />
-          <feBlend in="near" in2="medium" mode="screen" />
+          {/* A wider, blue-only diffusion pass stays beneath the two cyan halos. */}
+          <feColorMatrix
+            in="medium"
+            type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0.47  0 0 0 0 1  0 0 0 0.8 0"
+            result="blue"
+          />
+          <feGaussianBlur in="blue" stdDeviation={medium * 1.8} result="wide" />
+          <feBlend in="medium" in2="wide" mode="screen" result="halo" />
+          <feBlend in="near" in2="halo" mode="screen" />
         </filter>
       </svg>
       <img

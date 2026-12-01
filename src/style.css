@@ -16,10 +16,22 @@
   --text-muted: #8299aa;
   --border-subtle: #12303e;
   --border-active: #00d9ff;
+  --neon-white-core: #f5fdff;
   --neon-core: #bdf9ff;
   --neon-cyan: #00e5ff;
   --neon-blue: var(--accent-blue);
   --neon-blue-core: color-mix(in srgb, var(--neon-blue) 55%, var(--neon-core));
+  --white-neon-display:
+    0 0 2px rgb(245 253 255 / 75%), 0 0 6px rgb(165 243 255 / 70%),
+    0 0 14px rgb(0 217 255 / 66%), 0 0 30px rgb(0 183 255 / 53%),
+    0 0 55px rgb(0 136 255 / 34%);
+  --white-neon-heading:
+    0 0 2px rgb(245 253 255 / 56%), 0 0 8px rgb(0 217 255 / 54%),
+    0 0 20px rgb(0 183 255 / 37%), 0 0 40px rgb(0 136 255 / 23%);
+  --cyan-neon-display:
+    0 0 3px rgb(165 243 255 / 95%), 0 0 8px rgb(0 229 255 / 90%),
+    0 0 18px rgb(0 217 255 / 75%), 0 0 38px rgb(0 183 255 / 48%),
+    0 0 70px rgb(0 136 255 / 30%);
   --neon-text:
     0 0 2px rgba(165, 243, 255, 0.85), 0 0 6px rgba(0, 217, 255, 0.8),
     0 0 13px rgba(0, 217, 255, 0.45), 0 0 24px rgba(0, 136, 255, 0.22);
@@ -29,15 +41,16 @@
   --neon-text-blue:
     0 0 3px rgba(0, 229, 255, 0.75), 0 0 9px rgba(0, 136, 255, 0.75),
     0 0 20px rgba(0, 136, 255, 0.38);
-  --neon-line:
+  --neon-line-strong:
     0 0 3px rgba(165, 243, 255, 0.9), 0 0 8px rgba(0, 217, 255, 0.75),
-    0 0 20px rgba(0, 217, 255, 0.35);
+    0 0 18px rgba(0, 217, 255, 0.55), 0 0 35px rgba(0, 136, 255, 0.25);
   --neon-line-soft:
-    0 0 4px rgba(0, 217, 255, 0.5), 0 0 10px rgba(0, 217, 255, 0.25);
+    0 0 3px rgba(0, 217, 255, 0.72), 0 0 10px rgba(0, 217, 255, 0.4),
+    0 0 20px rgba(0, 136, 255, 0.15);
   --neon-rule: linear-gradient(
     90deg,
-    rgba(0, 217, 255, 0.7),
-    rgba(0, 217, 255, 0.42) 50%,
+    rgb(127 239 255 / 88%),
+    rgba(0, 217, 255, 0.52) 50%,
     rgba(0, 217, 255, 0.12)
   );
   --neon-node:
@@ -49,9 +62,9 @@
   --neon-button-active:
     0 0 6px rgba(165, 243, 255, 0.74), 0 0 19px rgba(0, 217, 255, 0.68),
     0 0 40px rgba(0, 136, 255, 0.32);
-  --neon-stroke: drop-shadow(0 0 2px var(--neon-cyan))
-    drop-shadow(0 0 5px rgba(0, 217, 255, 0.75))
-    drop-shadow(0 0 10px rgba(0, 136, 255, 0.35));
+  --neon-stroke: drop-shadow(0 0 2px rgb(165 243 255 / 95%))
+    drop-shadow(0 0 5px rgba(0, 217, 255, 0.85))
+    drop-shadow(0 0 12px rgba(0, 136, 255, 0.5));
   --neon-stroke-soft: drop-shadow(0 0 2px rgba(0, 229, 255, 0.72))
     drop-shadow(0 0 5px rgba(0, 136, 255, 0.38));
   --radius: 6px;
@@ -100,6 +113,46 @@ a:focus-visible,
   width: min(1240px, calc(100% - 96px));
   margin-inline: auto;
 }
+/* Static light fields share a soft falloff. Each section places its own source. */
+:where(
+  .hero,
+  .project-card,
+  .about-section,
+  .research-section,
+  .toolkit-section,
+  .contact-section,
+  .site-footer,
+  .detail-hero
+) {
+  background-image:
+    radial-gradient(
+      ellipse var(--field-size, 50% 78%) at var(--field-origin, 80% 50%),
+      rgb(0 136 255 / var(--field-energy, 0.26)),
+      rgb(0 94 228 / var(--field-falloff, 0.12)) 43%,
+      transparent 94%
+    ),
+    var(--reflected-light, none);
+}
+
+:where(.hero, .research-section, .detail-hero, .footer-main, .contact-email) {
+  position: relative;
+}
+.hero::after,
+.detail-hero::after,
+.research-section::before,
+.footer-main::after,
+.contact-email::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--neon-rule);
+  box-shadow: var(--neon-line-soft);
+  pointer-events: none;
+}
+.research-section::before {
+  inset: -1px 0 auto;
+}
 h1,
 h2,
 h3 {
@@ -143,7 +196,7 @@ svg {
   position: absolute;
   inset: auto 0 -1px;
   height: 1px;
-  background: linear-gradient(90deg, #00576c, #00a7c1 50%, #00576c);
+  background: linear-gradient(90deg, #024664, #39cfe7 50%, #024664);
   box-shadow: var(--neon-line-soft);
   pointer-events: none;
 }
@@ -162,7 +215,7 @@ svg {
   color: var(--neon-core);
   font: 800 32px/1 var(--font-display);
   letter-spacing: -2.3px;
-  text-shadow: var(--neon-text);
+  text-shadow: var(--white-neon-heading);
 }
 .brand-divider {
   width: 1px;
@@ -302,7 +355,7 @@ svg {
 .button-outline:is(:hover, :focus-visible) {
   background: var(--surface-raised);
   border-color: var(--neon-core);
-  box-shadow: var(--neon-line);
+  box-shadow: var(--neon-line-strong);
 }
 .text-link,
 .timeline-link,
@@ -368,7 +421,16 @@ svg {
   filter: var(--neon-stroke-soft);
 }
 .hero {
-  border-bottom: 1px solid var(--border-subtle);
+  --field-size: 55% 54%;
+  --field-origin: 76% 51%;
+  --field-energy: 0.44;
+  --field-falloff: 0.18;
+  --reflected-light: radial-gradient(
+    ellipse 45% 43% at 24% 46%,
+    rgb(0 159 226 / 17%),
+    transparent 100%
+  );
+  border-bottom: 1px solid transparent;
 }
 .hero-layout {
   display: grid;
@@ -381,7 +443,6 @@ svg {
 .hero-name {
   font: 750 clamp(32px, 3vw, 44px)/1.2 var(--font-display);
   letter-spacing: -0.9px;
-  color: var(--text-primary);
   margin: 24px 0 20px;
 }
 .hero h2 {
@@ -392,17 +453,32 @@ svg {
   max-width: 680px;
   text-wrap: pretty;
 }
+.hero-name,
+.hero h2,
+.contact-content h2 {
+  color: var(--neon-white-core);
+  text-shadow: var(--white-neon-display);
+}
+.section-heading h2,
+.project-card h3,
+.software-project h3,
+.detail-hero h1,
+.software-summary h2,
+.footer-name {
+  color: var(--neon-white-core);
+  text-shadow: var(--white-neon-heading);
+}
 .hero h2 em,
 .contact-content h2 em {
   font-style: normal;
+  color: var(--neon-cyan);
+  text-shadow: var(--cyan-neon-display);
 }
-.hero h2 em,
-.contact-content h2 em,
 .heading-period,
 .project-card h3 > span,
 .detail-hero h1 > span,
 .footer-name span {
-  color: var(--neon-cyan);
+  color: var(--neon-core);
   text-shadow: var(--neon-text);
 }
 .hero-descriptor {
@@ -451,12 +527,26 @@ svg {
   gap: 0;
 }
 .project-card {
+  --field-size: 32% 55%;
+  --field-origin: 74% 49%;
+  --field-energy: 0.36;
+  --field-falloff: 0.18;
+  --reflected-light: radial-gradient(
+    ellipse 43% 46% at 63% 51%,
+    rgb(0 129 242 / 13%),
+    transparent 100%
+  );
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   border-top: 1px solid transparent;
   padding-block: 40px;
   gap: 48px;
+}
+.project-violet {
+  --field-size: 34% 55%;
+  --field-energy: 0.27;
+  --field-falloff: 0.12;
 }
 .project-card-content {
   display: flex;
@@ -502,7 +592,6 @@ svg {
   padding-inline: 16px;
 }
 .project-graphic {
-  background: var(--bg-primary);
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -511,7 +600,9 @@ svg {
 }
 .project-violet .project-graphic {
   border: 1px solid var(--border-subtle);
-  background: var(--bg-secondary);
+  background:
+    radial-gradient(ellipse at 57% 53%, rgb(0 120 231 / 18%), transparent 78%),
+    var(--bg-secondary);
   border-radius: var(--radius);
 }
 
@@ -555,6 +646,17 @@ svg {
 .software-project > a {
   flex-shrink: 0;
 }
+.about-section {
+  --field-size: 48% 56%;
+  --field-origin: 65% 55%;
+  --field-energy: 0.25;
+  --field-falloff: 0.14;
+  --reflected-light: radial-gradient(
+    ellipse 35% 30% at 88% 69%,
+    rgb(0 181 255 / 12%),
+    transparent 100%
+  );
+}
 .about-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.7fr);
@@ -581,7 +683,7 @@ svg {
   inset: 0 auto 0 -2px;
   width: 2px;
   background: var(--neon-core);
-  box-shadow: var(--neon-line);
+  box-shadow: var(--neon-line-strong);
   pointer-events: none;
 }
 .current-work h3 {
@@ -606,7 +708,7 @@ svg {
   inset: -2px 0 auto;
   height: 2px;
   background: var(--neon-core);
-  box-shadow: var(--neon-line);
+  box-shadow: var(--neon-line-strong);
   pointer-events: none;
 }
 .panel-head {
@@ -636,12 +738,16 @@ svg {
   pointer-events: none;
 }
 .interest-row svg {
-  color: var(--neon-core);
+  color: var(--neon-white-core);
   filter: var(--neon-stroke);
 }
 .research-section {
-  background: var(--bg-primary);
+  --field-size: 28% 61%;
+  --field-origin: 9% 53%;
+  --field-energy: 0.23;
+  --field-falloff: 0.11;
   border-block: 1px solid var(--border-subtle);
+  border-block-start-color: transparent;
 }
 .timeline {
   border-top: 1px solid var(--border-subtle);
@@ -676,7 +782,7 @@ svg {
   width: 1px;
   top: 18px;
   bottom: -28px;
-  background: linear-gradient(var(--neon-cyan), rgba(0, 217, 255, 0.3));
+  background: linear-gradient(var(--neon-core), rgba(0, 217, 255, 0.38));
   box-shadow: var(--neon-line-soft);
 }
 .timeline-date {
@@ -737,6 +843,17 @@ svg {
 .timeline-link {
   font-size: 13px;
 }
+.toolkit-section {
+  --field-size: 46% 49%;
+  --field-origin: 87% 46%;
+  --field-energy: 0.25;
+  --field-falloff: 0.13;
+  --reflected-light: radial-gradient(
+    ellipse 32% 62% at 20% 63%,
+    rgb(0 122 255 / 10%),
+    transparent 100%
+  );
+}
 .toolkit-list {
   border-top: 1px solid var(--border-subtle);
 }
@@ -796,7 +913,19 @@ svg {
   text-underline-offset: 5px;
 }
 .contact-section {
-  background: var(--bg-primary);
+  --field-size: 52% 60%;
+  --field-origin: 91% 53%;
+  --field-energy: 0.36;
+  --field-falloff: 0.14;
+  --reflected-light: radial-gradient(
+    ellipse 50% 45% at 24% 45%,
+    rgb(0 147 245 / 19%),
+    transparent 100%
+  );
+  --membrane-radius: clamp(240px, 30vw, 485px);
+  --membrane-center: 111% 53%;
+  position: relative;
+  isolation: isolate;
   color: var(--text-primary);
 }
 .contact-inner {
@@ -823,10 +952,21 @@ svg {
   gap: 16px;
   min-height: 48px;
   font-size: clamp(16px, 2.4vw, 28px);
-  border-bottom: 1px solid var(--text-secondary);
+  border-bottom: 1px solid transparent;
+  color: var(--neon-white-core);
+  text-shadow: var(--white-neon-display);
   padding-bottom: 10px;
   max-width: 100%;
   overflow-wrap: anywhere;
+}
+.contact-email::after {
+  background: linear-gradient(
+    90deg,
+    var(--neon-core),
+    var(--neon-cyan) 57%,
+    rgb(0 136 255 / 40%)
+  );
+  box-shadow: var(--neon-line-strong);
 }
 .contact-socials {
   display: flex;
@@ -840,14 +980,22 @@ svg {
   gap: 8px;
   min-height: 44px;
   font-size: 14px;
+  text-shadow: var(--neon-text-soft);
 }
 .contact-email svg,
 .contact-socials svg {
-  color: var(--neon-core);
+  color: var(--neon-white-core);
+  filter: var(--neon-stroke);
 }
 .contact-socials a:is(:hover, :focus-visible) {
   color: var(--neon-core);
   text-shadow: var(--neon-text-soft);
+}
+.site-footer {
+  --field-size: 49% 67%;
+  --field-origin: 87% 24%;
+  --field-energy: 0.15;
+  --field-falloff: 0.075;
 }
 .footer-main {
   display: flex;
@@ -856,7 +1004,7 @@ svg {
   flex-wrap: wrap;
   gap: 24px;
   padding-block: 36px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid transparent;
 }
 .footer-main > div {
   min-width: 0;
@@ -901,10 +1049,17 @@ svg {
   align-items: center;
   gap: 5px;
   min-height: 44px;
+  text-shadow: 0 0 8px rgb(0 183 255 / 52%);
+}
+.footer-bottom a svg {
+  filter: var(--neon-stroke-soft);
 }
 .detail-hero {
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-primary);
+  --field-size: 58% 53%;
+  --field-origin: 68% 49%;
+  --field-energy: 0.29;
+  --field-falloff: 0.13;
+  border-bottom: 1px solid transparent;
   padding-top: 28px;
 }
 .back-link {
@@ -966,7 +1121,6 @@ svg {
 }
 .software-summary h2 {
   font: 650 28px/1.3 var(--font-display);
-  color: var(--text-primary);
   margin: 24px 0;
 }
 .software-summary p {
@@ -1254,8 +1408,8 @@ svg {
 /* Screen blends the sharp image and filtered highlights into local light spill. */
 .bio-illumination {
   --bloom-opacity: 0.87;
-  --spill-cyan: 25%;
-  --spill-blue: 16%;
+  --spill-cyan: 32%;
+  --spill-blue: 26%;
   --spill-shape: ellipse 57% 54% at center;
   position: relative;
   isolation: isolate;
@@ -1265,23 +1419,23 @@ svg {
 }
 .bio-dna {
   --bloom-opacity: 1;
-  --spill-cyan: 46%;
-  --spill-blue: 37%;
+  --spill-cyan: 52%;
+  --spill-blue: 45%;
 }
 .bio-vesicles {
   --bloom-opacity: 0.95;
-  --spill-cyan: 37%;
-  --spill-blue: 26%;
+  --spill-cyan: 44%;
+  --spill-blue: 37%;
   --spill-shape: ellipse 56% 54% at 52% 48%;
 }
 .bio-golgi-er {
-  --spill-cyan: 34%;
-  --spill-blue: 22%;
+  --spill-cyan: 38%;
+  --spill-blue: 33%;
 }
 .bio-nuclei {
   --bloom-opacity: 0.8;
-  --spill-cyan: 25%;
-  --spill-blue: 17%;
+  --spill-cyan: 33%;
+  --spill-blue: 28%;
 }
 .bio-illumination::before {
   content: "";
@@ -1418,26 +1572,40 @@ svg {
 .method-protein figcaption {
   margin-top: 8px;
 }
-.contact-section {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-}
 .contact-section::after {
+  --membrane: circle var(--membrane-radius) at var(--membrane-center);
   content: "";
   position: absolute;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  width: min(45vw, 480px);
-  aspect-ratio: 1;
-  right: -12%;
-  top: 10%;
-  border-radius: 50%;
-  border: 1px solid var(--neon-blue-core);
-  box-shadow:
-    inset 8px 0 40px rgba(0, 136, 255, 0.18),
-    var(--neon-line-soft);
-  opacity: 0.55;
+  background:
+    radial-gradient(
+      var(--membrane),
+      transparent calc(100% - 3px),
+      var(--neon-cyan) calc(100% - 1.8px),
+      var(--neon-white-core) calc(100% - 0.75px),
+      var(--neon-core) 100%,
+      rgb(0 175 255 / 55%) calc(100% + 1.4px),
+      transparent calc(100% + 4px)
+    ),
+    radial-gradient(
+      var(--membrane),
+      transparent calc(100% - 27px),
+      rgb(0 204 255 / 28%) calc(100% - 7px),
+      rgb(44 233 255 / 63%) calc(100% - 0.5px),
+      rgb(0 193 255 / 33%) calc(100% + 9px),
+      transparent calc(100% + 31px)
+    ),
+    radial-gradient(
+      var(--membrane),
+      transparent calc(100% - 126px),
+      rgb(0 90 237 / 23%) calc(100% - 43px),
+      rgb(0 128 255 / 45%) 100%,
+      rgb(0 111 255 / 21%) calc(100% + 56px),
+      transparent calc(100% + 150px)
+    );
+  mask-image: linear-gradient(transparent, #000 20%, #000 77%, transparent);
 }
 .contact-content {
   position: relative;
@@ -1471,6 +1639,20 @@ svg {
   }
 }
 @media (max-width: 850px) {
+  .hero {
+    --field-size: 80% 31%;
+    --field-origin: 57% 76%;
+    --reflected-light: radial-gradient(
+      ellipse 86% 26% at 18% 27%,
+      rgb(0 148 239 / 16%),
+      transparent 100%
+    );
+  }
+  .contact-section {
+    --field-origin: 94% 62%;
+    --membrane-radius: clamp(135px, 36vw, 265px);
+    --membrane-center: calc(100% + var(--membrane-radius) - 35px) 72%;
+  }
   .hero-scene {
     width: 360px;
     max-width: 90%;
@@ -1602,6 +1784,45 @@ svg {
   }
 }
 @media (max-width: 600px) {
+  .project-card {
+    --field-size: 68% 37%;
+    --field-origin: 60% 56%;
+  }
+  .about-section {
+    --field-size: 68% 43%;
+    --field-origin: 98% 21%;
+    --reflected-light: radial-gradient(
+      ellipse 78% 35% at 26% 86%,
+      rgb(0 118 255 / 22%),
+      transparent 100%
+    );
+  }
+  .research-section {
+    --field-size: 45% 75%;
+    --field-origin: 0% 54%;
+    --field-energy: 0.2;
+  }
+  .toolkit-section {
+    --field-size: 63% 51%;
+    --field-origin: 79% 37%;
+  }
+  .contact-section {
+    --field-size: 65% 55%;
+    --field-energy: 0.27;
+    --reflected-light: radial-gradient(
+      ellipse 86% 36% at 33% 32%,
+      rgb(0 147 245 / 18%),
+      transparent 100%
+    );
+  }
+  .contact-section::after {
+    mask-image: linear-gradient(
+      transparent 22%,
+      #000 47%,
+      #000 80%,
+      transparent
+    );
+  }
   .hero-scene {
     width: 85%;
     max-width: 300px;
