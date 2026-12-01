@@ -659,29 +659,117 @@ svg {
   align-items: center;
 }
 .project-violet .project-graphic {
-  border: 1px solid var(--border-subtle);
-  background:
-    radial-gradient(ellipse at 57% 53%, rgb(0 120 231 / 18%), transparent 78%),
-    var(--bg-secondary);
-  border-radius: var(--radius);
+  padding: 0;
 }
-
-.scientific-visual {
-  width: 100%;
+@media (min-width: 851px) {
+  .project-violet .project-graphic {
+    min-height: 348px;
+  }
 }
-.visual-label {
+.flux-visual {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+.flux-toolbar {
   display: flex;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: var(--text-secondary);
-  font: 500 10px/1.6 var(--font-label);
-  letter-spacing: 0.4px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 12px;
 }
-.scientific-visual svg {
+.flux-identifier {
+  color: var(--text-secondary);
+  font: 500 11px/1.5 var(--font-label);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+.flux-identifier span {
+  color: var(--accent);
+}
+.flux-motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.flux-motion svg {
+  color: var(--accent-highlight);
+}
+.flux-motion:is(:hover, :focus-visible) {
+  color: var(--neon-white-core);
+  outline-offset: -2px;
+  border-radius: var(--radius);
+}
+.flux-diagram {
   width: 100%;
   display: block;
   max-height: 290px;
+  overflow: visible;
+}
+.flux-molecule {
+  filter: drop-shadow(0 0 6px rgb(0 157 255 / 43%));
+}
+.flux-node-labels {
+  fill: var(--neon-white-core);
+  font: 650 20px var(--font-display);
+  text-shadow: var(--neon-label);
+}
+.flux-route-note {
+  fill: var(--accent-highlight);
+  font: 500 18px var(--font-body);
+  text-shadow: none;
+}
+.flux-route-glow {
+  stroke: var(--accent-blue);
+  stroke-width: 10;
+  opacity: 0.75;
+}
+.flux-route-base {
+  stroke: var(--accent-highlight);
+  stroke-opacity: 0.72;
+  stroke-width: 1.35;
+}
+.flux-flow-trail,
+.flux-flow-core {
+  stroke-linecap: round;
+  animation: flux-carbon-flow 1.55s linear infinite paused;
+}
+.flux-flow-trail {
+  stroke: var(--accent-highlight);
+  stroke-width: 4.4;
+  stroke-opacity: 0.4;
+  stroke-dasharray: 10 30;
+}
+.flux-flow-core {
+  stroke: var(--neon-white-core);
+  stroke-width: 2.2;
+  stroke-dasharray: 3 37;
+  --flux-pulse-lead: 7px;
+}
+.flux-visual[data-running="true"] :is(.flux-flow-trail, .flux-flow-core) {
+  animation-play-state: running;
+}
+@keyframes flux-carbon-flow {
+  from {
+    stroke-dashoffset: calc(0px - var(--flux-pulse-lead, 0px));
+  }
+  to {
+    stroke-dashoffset: calc(-40px - var(--flux-pulse-lead, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flux-motion,
+  .flux-flow-trail,
+  .flux-flow-core {
+    display: none;
+  }
+  .flux-toolbar {
+    min-height: 44px;
+  }
 }
 .software-project {
   --field-size: 55% 54%;
@@ -1218,11 +1306,6 @@ svg {
 }
 .detail-visual {
   min-width: 0;
-}
-.detail-visual .scientific-visual {
-  padding: 24px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
 }
 .software-summary {
   position: relative;
@@ -2005,11 +2088,11 @@ svg {
   .project-graphic {
     padding: 8px;
   }
-  .scientific-visual svg {
-    max-height: 200px;
+  .flux-diagram {
+    max-height: 192px;
   }
-  .visual-label {
-    font-size: 11px;
+  .flux-toolbar {
+    padding-inline: 4px;
   }
   .software-project h3 {
     font-size: 28px;

@@ -89,6 +89,40 @@ test("generated findings and figure assets are present before client JavaScript 
   }
 });
 
+test("both FLUXNOVA diagrams prerender their named routes, static arrows, and scoped SVG IDs", () => {
+  const ids = new Set();
+  for (const page of [home, read("dist/projects/fluxnova.html")]) {
+    const [diagram] = page.match(
+      /<svg [^>]*class="flux-diagram"[^>]*>[\s\S]*?<\/svg>/,
+    );
+    const diagramIds = [...diagram.matchAll(/\sid="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    for (const id of diagramIds) {
+      assert.ok(!ids.has(id), "duplicate SVG ID " + id);
+      ids.add(id);
+    }
+    for (const [, paint, element] of diagram.matchAll(
+      /url\(#([^)]+)\)|\s(?:aria-labelledby|aria-describedby|href)="#?([^"]+)"/g,
+    )) {
+      assert.ok(diagramIds.includes(paint ?? element));
+    }
+    assert.ok(page.includes('aria-controls="' + diagramIds[0] + '"'));
+    assert.match(diagram, /CO₂|CO&#x2082;/);
+    assert.match(diagram, />Fixed carbon</);
+    assert.match(diagram, />Glycogen</);
+    assert.match(diagram, />TAG</);
+    assert.match(diagram, />Proposed engineered route</);
+    assert.match(diagram, /motion shows direction only/);
+    assert.deepEqual(
+      [...diagram.matchAll(/data-route="([^"]+)"/g)].map((match) => match[1]),
+      ["fixation", "glycogen", "tag"],
+    );
+    assert.equal((diagram.match(/marker-end=/g) ?? []).length, 3);
+    assert.equal((diagram.match(/class="flux-flow-core"/g) ?? []).length, 3);
+  }
+});
+
 test("ANVESHAN retains its event information without linking the later project", () => {
   const entry = home
     .split('<time class="timeline-date" dateTime="2026-11-13">')[1]

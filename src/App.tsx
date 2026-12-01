@@ -32,7 +32,8 @@ import {
   type Conference,
   type Project,
 } from "./data";
-import { FluxVisual, Reveal, SectionHeading, ToolkitVisual } from "./Visuals";
+import { Reveal, SectionHeading, ToolkitVisual } from "./Visuals";
+import { FluxVisual } from "./FluxVisual";
 import { BiologicalArtwork } from "./BiologicalArtwork";
 import { HelixScene } from "./HelixScene";
 import { siteMetadata } from "./seo";
