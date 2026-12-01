@@ -32,14 +32,7 @@ import {
   type Conference,
   type Project,
 } from "./data";
-import {
-  BioAtmosphere,
-  FluxVisual,
-  ProteinVisual,
-  Reveal,
-  SectionHeading,
-} from "./Visuals";
-import { HelixScene } from "./HelixScene";
+import { FluxVisual, ProteinVisual, Reveal, SectionHeading } from "./Visuals";
 import { siteMetadata } from "./seo";
 import { RankingEvidence, ResearchFigure } from "./ResearchEvidence";
 
@@ -239,7 +232,12 @@ function ProjectCard({ project }: { project: Project }) {
       <article className={`project-card project-${project.accent}`}>
         <div className="project-card-content">
           <div>
-            <span className="tag">{project.category}</span>
+            <div className="project-meta">
+              <span className="index-number">
+                0{projects.indexOf(project) + 1}
+              </span>
+              <span className="tag">{project.category}</span>
+            </div>
             <h3>
               {project.name}
               <span>.</span>
@@ -261,7 +259,6 @@ function ProjectCard({ project }: { project: Project }) {
 function Hero() {
   return (
     <section className="hero" id="home" tabIndex={-1}>
-      <HelixScene />
       <div className="wrap hero-layout">
         <div className="hero-copy">
           <h1 className="hero-name">Abhignan Vajjala</h1>
@@ -284,6 +281,19 @@ function Hero() {
             </a>
           </div>
         </div>
+        <nav className="research-index" aria-label="Research index">
+          <span className="eyebrow">RESEARCH INDEX</span>
+          {projects.map((project, index) => (
+            <Link to={`/projects/${project.id}`} key={project.id}>
+              <span className="index-number">0{index + 1}</span>
+              <span>
+                <strong>{project.name}</strong>
+                <small>{project.category}</small>
+              </span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
       </div>
     </section>
   );
@@ -420,7 +430,6 @@ function Research() {
 function Toolkit() {
   return (
     <section className="section toolkit-section" id="toolkit">
-      <BioAtmosphere kind="molecular" />
       <div className="wrap">
         <SectionHeading
           eyebrow="TOOLS & METHODS"
@@ -464,11 +473,6 @@ function Contact() {
   return (
     <section className="contact-section" id="contact" tabIndex={-1}>
       <div className="wrap contact-inner">
-        <div className="contact-orbit" aria-hidden="true">
-          <div />
-          <div />
-          <div />
-        </div>
         <div className="contact-content">
           <span className="eyebrow">
             <i className="eyebrow-dot" /> OPEN TO CONVERSATION
@@ -506,7 +510,6 @@ export function Home() {
     <main id="main-content" tabIndex={-1}>
       <Hero />
       <section className="section projects-section" id="projects" tabIndex={-1}>
-        <BioAtmosphere kind="cell" />
         <div className="wrap">
           <SectionHeading
             eyebrow="SELECTED WORK"

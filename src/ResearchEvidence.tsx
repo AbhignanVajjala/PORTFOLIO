@@ -25,7 +25,7 @@ export function ResearchFigure({
           alt={figure.alt}
           width={figure.width}
           height={figure.height}
-          loading="lazy"
+          loading={headingLevel === 2 ? "eager" : "lazy"}
           decoding="async"
         />
       </div>
