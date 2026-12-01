@@ -121,7 +121,19 @@ test("all six biological artwork categories ship locally with evidence boundarie
     }
     assert.ok((kind === "protein" ? exo : home).includes(`art-${kind}`));
   }
-  assert.match(home, /The modeled bacteria have no mitochondria/);
-  assert.match(exo, /Illustrative protein fold/);
+  assert.match(
+    home,
+    /alt="Illustrative mitochondrion with internal cristae; general cellular metabolism, not bacterial anatomy"/,
+  );
+  assert.match(exo, /alt="Illustrative folded protein ribbon/);
+  assert.doesNotMatch(
+    home,
+    /Extracellular vesicles · illustrative artwork|Golgi &amp; ER · illustrative cellular context|General cellular-metabolism illustration\./,
+  );
+  assert.doesNotMatch(
+    exo,
+    /Illustrative vesicles, not experimental observations|Illustrative protein fold\. The supplied/,
+  );
+  assert.match(exo, /<figcaption><p>The mapped T13_THBS1 model/);
   assert.ok(!read("dist/projects/fluxnova.html").includes("art-mitochondrion"));
 });

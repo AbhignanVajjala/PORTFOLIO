@@ -21,17 +21,15 @@
   --neon-cyan: #00e5ff;
   --neon-blue: var(--accent-blue);
   --neon-blue-core: color-mix(in srgb, var(--neon-blue) 55%, var(--neon-core));
-  --white-neon-display:
-    0 0 2px rgb(245 253 255 / 75%), 0 0 6px rgb(165 243 255 / 70%),
-    0 0 14px rgb(0 217 255 / 66%), 0 0 30px rgb(0 183 255 / 53%),
-    0 0 55px rgb(0 136 255 / 34%);
   --white-neon-heading:
     0 0 2px rgb(245 253 255 / 56%), 0 0 8px rgb(0 217 255 / 54%),
     0 0 20px rgb(0 183 255 / 37%), 0 0 40px rgb(0 136 255 / 23%);
-  --cyan-neon-display:
-    0 0 3px rgb(165 243 255 / 95%), 0 0 8px rgb(0 229 255 / 90%),
-    0 0 18px rgb(0 217 255 / 75%), 0 0 38px rgb(0 183 255 / 48%),
-    0 0 70px rgb(0 136 255 / 30%);
+  --cyan-neon-heading:
+    0 0 2px rgb(165 243 255 / 64%), 0 0 8px rgb(0 229 255 / 57%),
+    0 0 20px rgb(0 194 255 / 40%), 0 0 40px rgb(0 136 255 / 24%);
+  --white-neon-link:
+    0 0 2px rgb(245 253 255 / 48%), 0 0 7px rgb(0 217 255 / 52%),
+    0 0 20px rgb(0 136 255 / 27%);
   --neon-text:
     0 0 2px rgba(165, 243, 255, 0.85), 0 0 6px rgba(0, 217, 255, 0.8),
     0 0 13px rgba(0, 217, 255, 0.45), 0 0 24px rgba(0, 136, 255, 0.22);
@@ -117,12 +115,14 @@ a:focus-visible,
 :where(
   .hero,
   .project-card,
+  .software-project,
   .about-section,
   .research-section,
   .toolkit-section,
   .contact-section,
   .site-footer,
-  .detail-hero
+  .detail-hero,
+  .detail-content
 ) {
   background-image:
     radial-gradient(
@@ -455,10 +455,7 @@ svg {
 }
 .hero-name,
 .hero h2,
-.contact-content h2 {
-  color: var(--neon-white-core);
-  text-shadow: var(--white-neon-display);
-}
+.contact-content h2,
 .section-heading h2,
 .project-card h3,
 .software-project h3,
@@ -472,7 +469,7 @@ svg {
 .contact-content h2 em {
   font-style: normal;
   color: var(--neon-cyan);
-  text-shadow: var(--cyan-neon-display);
+  text-shadow: var(--cyan-neon-heading);
 }
 .heading-period,
 .project-card h3 > span,
@@ -624,6 +621,10 @@ svg {
   max-height: 290px;
 }
 .software-project {
+  --field-size: 55% 54%;
+  --field-origin: 49% 47%;
+  --field-energy: 0.19;
+  --field-falloff: 0.08;
   position: relative;
   display: flex;
   justify-content: space-between;
@@ -742,10 +743,15 @@ svg {
   filter: var(--neon-stroke);
 }
 .research-section {
-  --field-size: 28% 61%;
-  --field-origin: 9% 53%;
-  --field-energy: 0.23;
-  --field-falloff: 0.11;
+  --field-size: 60% 57%;
+  --field-origin: 16% 47%;
+  --field-energy: 0.29;
+  --field-falloff: 0.15;
+  --reflected-light: radial-gradient(
+    ellipse 44% 53% at 76% 46%,
+    rgb(0 155 243 / 13%),
+    transparent 100%
+  );
   border-block: 1px solid var(--border-subtle);
   border-block-start-color: transparent;
 }
@@ -954,7 +960,7 @@ svg {
   font-size: clamp(16px, 2.4vw, 28px);
   border-bottom: 1px solid transparent;
   color: var(--neon-white-core);
-  text-shadow: var(--white-neon-display);
+  text-shadow: var(--white-neon-link);
   padding-bottom: 10px;
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -1128,6 +1134,10 @@ svg {
   line-height: 1.7;
 }
 .detail-content {
+  --field-size: 49% 52%;
+  --field-origin: 52% 50%;
+  --field-energy: 0.14;
+  --field-falloff: 0.06;
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
   gap: clamp(32px, 6vw, 85px);
@@ -1499,58 +1509,21 @@ svg {
 .project-graphic .bio-vesicles {
   width: 340px;
 }
-.art-caption,
-.cellular-context figcaption,
-.metabolism-context figcaption,
-.method-protein figcaption {
-  display: block;
-  color: var(--text-muted);
-  font: 400 11px/1.65 var(--font-label);
-}
-.art-caption {
-  margin-top: 10px;
-  text-align: center;
-}
-.cellular-context {
-  margin: 28px 0 0;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.cellular-context .bio-golgi-er {
+.interests-panel > .bio-golgi-er {
   width: 170px;
-}
-.cellular-context figcaption {
-  max-width: 150px;
+  margin-top: 28px;
 }
 .toolkit-metabolism {
   grid-template-columns: minmax(150px, 0.35fr) minmax(0, 1fr) 220px;
   gap: 32px;
 }
-.metabolism-context {
-  margin: 0;
-  flex-shrink: 0;
-  width: 240px;
-}
-.metabolism-context .bio-mitochondrion {
+.toolkit-metabolism > .bio-mitochondrion {
   width: 220px;
-  margin-inline: auto;
+  justify-self: start;
 }
-.metabolism-context figcaption {
-  text-align: center;
-}
-.detail-vesicles {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 24px;
-}
-.detail-vesicles .bio-vesicles {
+.detail-hero-grid .bio-vesicles {
   width: 180px;
-}
-.detail-vesicles .art-caption {
-  text-align: left;
-  max-width: 170px;
+  margin-top: 24px;
 }
 .method-intro {
   display: flex;
@@ -1561,16 +1534,10 @@ svg {
   flex: 1;
   min-width: 0;
 }
-.method-protein {
-  width: 210px;
-  margin: 0;
-  flex-shrink: 0;
-}
-.method-protein .bio-protein {
+.method-intro > .bio-protein {
   width: 200px;
-}
-.method-protein figcaption {
-  margin-top: 8px;
+  margin-inline-end: 10px;
+  flex-shrink: 0;
 }
 .contact-section::after {
   --membrane: circle var(--membrane-radius) at var(--membrane-center);
@@ -1661,8 +1628,9 @@ svg {
   .hero-layout {
     min-height: 0;
   }
-  .method-protein {
+  .method-intro > .bio-protein {
     width: 190px;
+    margin-inline-end: 0;
   }
 
   :root {
@@ -1798,9 +1766,10 @@ svg {
     );
   }
   .research-section {
-    --field-size: 45% 75%;
-    --field-origin: 0% 54%;
-    --field-energy: 0.2;
+    --field-size: 88% 58%;
+    --field-origin: 0% 49%;
+    --field-energy: 0.25;
+    --field-falloff: 0.13;
   }
   .toolkit-section {
     --field-size: 63% 51%;
@@ -1833,28 +1802,13 @@ svg {
   .bio-illumination::before {
     inset: -7% 0;
   }
-  .cellular-context .bio-golgi-er {
+  .interests-panel > .bio-golgi-er,
+  .toolkit-metabolism > .bio-mitochondrion {
     width: 130px;
-  }
-  .metabolism-context {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    margin-bottom: 24px;
-  }
-  .metabolism-context .bio-mitochondrion {
-    width: 130px;
-    margin: 0;
-    flex-shrink: 0;
   }
   .about-copy .bio-nuclei {
     width: 110px;
     margin-left: 16px;
-  }
-  .metabolism-context figcaption {
-    font-size: 11px;
-    text-align: left;
   }
   .project-graphic .bio-vesicles {
     width: 220px;
@@ -1868,22 +1822,15 @@ svg {
   .project-teal .project-graphic {
     grid-row: 2;
   }
-  .detail-vesicles .bio-vesicles {
+  .detail-hero-grid .bio-vesicles {
     width: 150px;
   }
   .method-intro {
     flex-direction: column;
     gap: 8px;
   }
-  .method-protein {
+  .method-intro > .bio-protein {
     width: 170px;
-    margin: 0 0 24px;
-  }
-  .method-protein .bio-protein {
-    width: 170px;
-  }
-  .method-protein figcaption {
-    max-width: 280px;
   }
 
   .wrap {

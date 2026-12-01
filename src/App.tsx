@@ -268,11 +268,6 @@ function ProjectCard({ project }: { project: Project }) {
           ) : (
             <FluxVisual />
           )}
-          {project.id === "exo-target" && (
-            <span className="art-caption">
-              Extracellular vesicles · illustrative artwork
-            </span>
-          )}
         </div>
       </article>
     </Reveal>
@@ -365,12 +360,7 @@ function About() {
               );
             })}
           </div>
-          <figure className="cellular-context">
-            <BiologicalArtwork kind="golgi-er" />
-            <figcaption>
-              Golgi &amp; ER · illustrative cellular context
-            </figcaption>
-          </figure>
+          <BiologicalArtwork kind="golgi-er" />
         </Reveal>
       </div>
     </section>
@@ -472,14 +462,7 @@ function Toolkit() {
                 </a>
               </div>
               {item.category === "Metabolic models" && (
-                <figure className="metabolism-context">
-                  <BiologicalArtwork kind="mitochondrion" />
-                  <figcaption>
-                    General cellular-metabolism illustration.
-                    <br />
-                    The modeled bacteria have no mitochondria.
-                  </figcaption>
-                </figure>
+                <BiologicalArtwork kind="mitochondrion" />
               )}
             </Reveal>
           ))}
@@ -621,12 +604,7 @@ function ProjectDetail({ project }: { project: Project }) {
               <p className="detail-lede">{project.overview}</p>
               <ProjectLinks project={project} detail />
               {project.id === "exo-target" && (
-                <div className="detail-vesicles">
-                  <BiologicalArtwork kind="vesicles" />
-                  <span className="art-caption">
-                    Illustrative vesicles, not experimental observations
-                  </span>
-                </div>
+                <BiologicalArtwork kind="vesicles" />
               )}
             </div>
             <div className="detail-visual">
@@ -671,13 +649,7 @@ function ProjectDetail({ project }: { project: Project }) {
             <div className="method-intro">
               <p>{project.methodsIntro}</p>
               {project.id === "exo-target" && (
-                <figure className="method-protein">
-                  <BiologicalArtwork kind="protein" />
-                  <figcaption>
-                    Illustrative protein fold. The supplied predicted complex is
-                    shown separately above.
-                  </figcaption>
-                </figure>
+                <BiologicalArtwork kind="protein" />
               )}
             </div>
             <ol className="method-grid" aria-label="Method overview">

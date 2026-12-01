@@ -25,7 +25,7 @@ const sizes: Record<ArtworkKind, string> = {
 };
 
 const lighting = {
-  dna: { near: 0.009, medium: 0.038, gain: 3.55 },
+  dna: { near: 0.0075, medium: 0.038, gain: 3.55 },
   vesicles: { near: 0.014, medium: 0.05, gain: 3.1 },
   mitochondrion: { near: 0.014, medium: 0.05, gain: 2.65 },
   protein: { near: 0.012, medium: 0.044, gain: 2.5 },
@@ -78,6 +78,11 @@ export function BiologicalArtwork({
             result="emission"
           />
           <feGaussianBlur in="emission" stdDeviation={near} result="near" />
+          {kind === "dna" && (
+            <feComponentTransfer in="near" result="dna-near">
+              <feFuncA type="linear" slope={0.67} />
+            </feComponentTransfer>
+          )}
           <feColorMatrix
             in="emission"
             type="matrix"
@@ -94,7 +99,11 @@ export function BiologicalArtwork({
           />
           <feGaussianBlur in="blue" stdDeviation={medium * 1.8} result="wide" />
           <feBlend in="medium" in2="wide" mode="screen" result="halo" />
-          <feBlend in="near" in2="halo" mode="screen" />
+          <feBlend
+            in={kind === "dna" ? "dna-near" : "near"}
+            in2="halo"
+            mode="screen"
+          />
         </filter>
       </svg>
       <img
