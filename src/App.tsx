@@ -359,7 +359,7 @@ function About() {
               const Icon = icons[i];
               return (
                 <div className="interest-row" key={interest}>
-                  <Icon size={17} strokeWidth={1.5} />
+                  <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
                   <span>{interest}</span>
                 </div>
               );

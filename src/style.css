@@ -16,18 +16,44 @@
   --text-muted: #8299aa;
   --border-subtle: #12303e;
   --border-active: #00d9ff;
-  --bio-cyan: var(--accent);
-  --bio-blue: var(--accent-blue);
-  --bio-highlight: var(--accent-highlight);
-  --glow-micro: 0 0 5px rgba(0, 217, 255, 0.35);
-  --glow-subtle:
-    0 0 8px rgba(0, 217, 255, 0.3), 0 0 20px rgba(0, 217, 255, 0.12);
-  --glow-medium:
-    0 0 12px rgba(0, 217, 255, 0.45), 0 0 30px rgba(0, 217, 255, 0.22),
-    0 0 55px rgba(0, 136, 255, 0.1);
-  --glow-feature:
-    0 0 15px rgba(0, 217, 255, 0.55), 0 0 40px rgba(0, 217, 255, 0.3),
-    0 0 80px rgba(0, 136, 255, 0.15);
+  --neon-core: #bdf9ff;
+  --neon-cyan: #00e5ff;
+  --neon-blue: var(--accent-blue);
+  --neon-blue-core: color-mix(in srgb, var(--neon-blue) 55%, var(--neon-core));
+  --neon-text:
+    0 0 2px rgba(165, 243, 255, 0.85), 0 0 6px rgba(0, 217, 255, 0.8),
+    0 0 13px rgba(0, 217, 255, 0.45), 0 0 24px rgba(0, 136, 255, 0.22);
+  --neon-text-soft:
+    0 0 3px rgba(0, 229, 255, 0.75), 0 0 9px rgba(0, 217, 255, 0.45),
+    0 0 18px rgba(0, 136, 255, 0.2);
+  --neon-text-blue:
+    0 0 3px rgba(0, 229, 255, 0.75), 0 0 9px rgba(0, 136, 255, 0.75),
+    0 0 20px rgba(0, 136, 255, 0.38);
+  --neon-line:
+    0 0 3px rgba(165, 243, 255, 0.9), 0 0 8px rgba(0, 217, 255, 0.75),
+    0 0 20px rgba(0, 217, 255, 0.35);
+  --neon-line-soft:
+    0 0 4px rgba(0, 217, 255, 0.5), 0 0 10px rgba(0, 217, 255, 0.25);
+  --neon-rule: linear-gradient(
+    90deg,
+    rgba(0, 217, 255, 0.7),
+    rgba(0, 217, 255, 0.42) 50%,
+    rgba(0, 217, 255, 0.12)
+  );
+  --neon-node:
+    0 0 4px rgba(165, 243, 255, 0.9), 0 0 10px rgba(0, 217, 255, 0.8),
+    0 0 22px rgba(0, 136, 255, 0.4);
+  --neon-button:
+    0 0 5px rgba(165, 243, 255, 0.55), 0 0 15px rgba(0, 217, 255, 0.55),
+    0 0 35px rgba(0, 217, 255, 0.25);
+  --neon-button-active:
+    0 0 6px rgba(165, 243, 255, 0.74), 0 0 19px rgba(0, 217, 255, 0.68),
+    0 0 40px rgba(0, 136, 255, 0.32);
+  --neon-stroke: drop-shadow(0 0 2px var(--neon-cyan))
+    drop-shadow(0 0 5px rgba(0, 217, 255, 0.75))
+    drop-shadow(0 0 10px rgba(0, 136, 255, 0.35));
+  --neon-stroke-soft: drop-shadow(0 0 2px rgba(0, 229, 255, 0.72))
+    drop-shadow(0 0 5px rgba(0, 136, 255, 0.38));
   --radius: 6px;
   --font-body: "DM Sans", sans-serif;
   --font-display: "Manrope Variable", Manrope, sans-serif;
@@ -63,7 +89,7 @@ a {
 button:focus-visible,
 a:focus-visible,
 [tabindex="0"]:focus-visible {
-  outline: 2px solid var(--bio-highlight);
+  outline: 2px solid var(--neon-core);
   outline-offset: 5px;
 }
 ::selection {
@@ -110,7 +136,16 @@ svg {
   top: 0;
   z-index: 50;
   background: var(--bg-primary);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid transparent;
+}
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(90deg, #00576c, #00a7c1 50%, #00576c);
+  box-shadow: var(--neon-line-soft);
+  pointer-events: none;
 }
 .header-inner {
   min-height: 80px;
@@ -124,10 +159,10 @@ svg {
   gap: 14px;
 }
 .brand-mark {
-  color: var(--accent);
+  color: var(--neon-core);
   font: 800 32px/1 var(--font-display);
   letter-spacing: -2.3px;
-  text-shadow: var(--glow-subtle);
+  text-shadow: var(--neon-text);
 }
 .brand-divider {
   width: 1px;
@@ -154,12 +189,13 @@ svg {
 }
 .desktop-nav a[aria-current],
 .mobile-nav a[aria-current] {
-  color: var(--accent);
-  text-shadow: var(--glow-subtle);
+  color: var(--neon-core);
+  text-shadow: var(--neon-text);
 }
-.desktop-nav a:hover {
-  color: var(--accent);
-  text-shadow: var(--glow-micro);
+.desktop-nav a:is(:hover, :focus-visible),
+.mobile-nav a:is(:hover, :focus-visible) {
+  color: var(--neon-core);
+  text-shadow: var(--neon-text);
   text-decoration: underline;
   text-underline-offset: 7px;
 }
@@ -174,8 +210,13 @@ svg {
   min-height: 44px;
   place-items: center;
   background: transparent;
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  border: 1px solid rgba(0, 217, 255, 0.5);
+  color: var(--neon-core);
+  box-shadow: var(--neon-line-soft);
+}
+.menu-toggle svg,
+.mobile-nav a[aria-current] svg {
+  filter: var(--neon-stroke-soft);
 }
 .mobile-nav {
   display: none;
@@ -209,14 +250,20 @@ svg {
   gap: 10px;
   font-size: 12px;
   letter-spacing: 1.1px;
-  text-shadow: var(--glow-micro);
+}
+.eyebrow,
+.detail-pretitle,
+.panel-head,
+.next-project > span {
+  color: var(--neon-core);
+  text-shadow: var(--neon-text);
 }
 .eyebrow-dot,
 .signal-dot {
   width: 6px;
   height: 6px;
-  background: currentColor;
-  box-shadow: var(--glow-micro);
+  background: var(--neon-core);
+  box-shadow: var(--neon-node);
   display: inline-block;
   flex-shrink: 0;
 }
@@ -240,19 +287,22 @@ svg {
   color: var(--bg-primary);
   background: var(--accent);
   border-color: var(--accent);
-  box-shadow: var(--glow-subtle);
+  box-shadow: var(--neon-button);
 }
-.button-primary:hover {
+.button-primary:is(:hover, :focus-visible) {
   background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  border-color: var(--neon-core);
+  box-shadow: var(--neon-button-active);
 }
 .button-outline {
-  color: var(--accent);
-  border-color: var(--border-subtle);
+  color: var(--neon-cyan);
+  border-color: rgba(0, 217, 255, 0.48);
+  box-shadow: var(--neon-line-soft);
 }
-.button-outline:hover {
+.button-outline:is(:hover, :focus-visible) {
   background: var(--surface-raised);
-  border-color: var(--accent);
+  border-color: var(--neon-core);
+  box-shadow: var(--neon-line);
 }
 .text-link,
 .timeline-link,
@@ -272,14 +322,50 @@ svg {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-.text-link:is(:hover, :focus-visible),
-.timeline-link:is(:hover, :focus-visible),
-.toolkit-evidence:is(:hover, :focus-visible) {
-  text-shadow: var(--glow-micro);
+:where(
+  .text-link,
+  .timeline-link,
+  .toolkit-evidence,
+  .header-cta,
+  .current-work a,
+  .button-outline,
+  .back-link,
+  .contact-email,
+  .rosalind-practice a,
+  .research-figure figcaption a,
+  .figure-source a
+) {
+  text-shadow: var(--neon-text-soft);
 }
-.header-cta svg,
-.interest-row svg {
-  filter: drop-shadow(0 0 4px rgba(0, 217, 255, 0.4));
+:where(
+  .text-link,
+  .timeline-link,
+  .toolkit-evidence,
+  .header-cta,
+  .current-work a,
+  .button-outline,
+  .back-link,
+  .contact-email,
+  .rosalind-practice a,
+  .research-figure figcaption a,
+  .figure-source a
+):is(:hover, :focus-visible) {
+  color: var(--neon-core);
+  text-shadow: var(--neon-text);
+}
+:where(
+    .text-link,
+    .timeline-link,
+    .toolkit-evidence,
+    .header-cta,
+    .button-outline,
+    .back-link,
+    .contact-email,
+    .contact-socials,
+    .rosalind-practice
+  )
+  svg {
+  filter: var(--neon-stroke-soft);
 }
 .hero {
   border-bottom: 1px solid var(--border-subtle);
@@ -306,13 +392,18 @@ svg {
   max-width: 680px;
   text-wrap: pretty;
 }
-.hero h2 em {
-  color: var(--accent);
+.hero h2 em,
+.contact-content h2 em {
   font-style: normal;
-  text-shadow: var(--glow-micro);
 }
-.heading-period {
-  color: var(--accent);
+.hero h2 em,
+.contact-content h2 em,
+.heading-period,
+.project-card h3 > span,
+.detail-hero h1 > span,
+.footer-name span {
+  color: var(--neon-cyan);
+  text-shadow: var(--neon-text);
 }
 .hero-descriptor {
   color: var(--text-secondary);
@@ -360,9 +451,10 @@ svg {
   gap: 0;
 }
 .project-card {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid transparent;
   padding-block: 40px;
   gap: 48px;
 }
@@ -379,7 +471,8 @@ svg {
   align-items: baseline;
 }
 .project-meta .index-number {
-  color: var(--accent-blue);
+  color: var(--neon-blue-core);
+  text-shadow: var(--neon-text-blue);
 }
 .tag {
   color: var(--text-secondary);
@@ -390,9 +483,6 @@ svg {
   font: 600 clamp(38px, 4vw, 62px)/1.05 var(--font-display);
   letter-spacing: -0.04em;
   margin: 22px 0 16px;
-}
-.project-card h3 > span {
-  color: var(--accent-blue);
 }
 .project-short {
   font-size: 17px;
@@ -443,11 +533,12 @@ svg {
   max-height: 290px;
 }
 .software-project {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 32px;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid transparent;
   padding-top: 32px;
 }
 .software-project h3 {
@@ -478,9 +569,20 @@ svg {
   line-height: 1.8;
 }
 .current-work {
-  border-left: 2px solid var(--accent);
+  position: relative;
+  border-left: 2px solid transparent;
   padding-left: 20px;
   margin-top: 30px;
+}
+.current-work::before,
+.finding-values div::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -2px;
+  width: 2px;
+  background: var(--neon-core);
+  box-shadow: var(--neon-line);
+  pointer-events: none;
 }
 .current-work h3 {
   font-size: 15px;
@@ -493,24 +595,49 @@ svg {
   text-underline-offset: 4px;
 }
 .interests-panel {
+  position: relative;
   align-self: start;
   margin-top: 8px;
-  border-top: 2px solid var(--accent);
+  border-top: 2px solid transparent;
+}
+.interests-panel::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 2px;
+  background: var(--neon-core);
+  box-shadow: var(--neon-line);
+  pointer-events: none;
 }
 .panel-head {
   padding-block: 20px;
 }
 .interest-row {
+  position: relative;
   display: flex;
   gap: 16px;
   align-items: center;
   padding-block: 19px;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid transparent;
   font-size: 15px;
   line-height: 1.5;
 }
+.interest-row::before,
+.project-card::before,
+.software-project::before,
+.method-grid li::after,
+.software-summary::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--neon-rule);
+  box-shadow: var(--neon-line-soft);
+  pointer-events: none;
+}
 .interest-row svg {
-  color: var(--accent);
+  color: var(--neon-core);
+  filter: var(--neon-stroke);
 }
 .research-section {
   background: var(--bg-primary);
@@ -534,8 +661,10 @@ svg {
 .timeline-dot {
   width: 6px;
   height: 6px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
+  border: 1px solid var(--neon-core);
+  border-radius: 50%;
+  background: var(--neon-core);
+  box-shadow: var(--neon-node);
   margin-top: 6px;
   z-index: 1;
 }
@@ -547,12 +676,14 @@ svg {
   width: 1px;
   top: 18px;
   bottom: -28px;
-  background: var(--border-subtle);
-  box-shadow: 0 0 5px rgba(0, 217, 255, 0.18);
+  background: linear-gradient(var(--neon-cyan), rgba(0, 217, 255, 0.3));
+  box-shadow: var(--neon-line-soft);
 }
 .timeline-date {
   font-size: 11px;
   padding-top: 1px;
+  color: var(--neon-core);
+  text-shadow: var(--neon-text-soft);
 }
 .timeline-title-row {
   display: flex;
@@ -610,11 +741,21 @@ svg {
   border-top: 1px solid var(--border-subtle);
 }
 .toolkit-row {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(150px, 0.35fr) minmax(0, 1fr);
   gap: 40px;
   padding-block: 24px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid transparent;
+}
+.toolkit-row::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--neon-rule);
+  box-shadow: var(--neon-line-soft);
+  pointer-events: none;
 }
 .toolkit-row h3 {
   font: 600 18px/1.4 var(--font-display);
@@ -664,17 +805,10 @@ svg {
 .contact-content {
   max-width: 800px;
 }
-.contact-content .eyebrow {
-  color: var(--text-secondary);
-}
 .contact-content h2 {
   font: 600 clamp(44px, 7vw, 88px)/1.05 var(--font-display);
   letter-spacing: -0.035em;
   margin: 22px 0;
-}
-.contact-content h2 em {
-  font-style: normal;
-  color: var(--accent);
 }
 .contact-content p {
   max-width: 600px;
@@ -707,8 +841,13 @@ svg {
   min-height: 44px;
   font-size: 14px;
 }
-.contact-section a:focus-visible {
-  outline-color: var(--text-primary);
+.contact-email svg,
+.contact-socials svg {
+  color: var(--neon-core);
+}
+.contact-socials a:is(:hover, :focus-visible) {
+  color: var(--neon-core);
+  text-shadow: var(--neon-text-soft);
 }
 .footer-main {
   display: flex;
@@ -726,9 +865,6 @@ svg {
 .footer-name {
   overflow-wrap: anywhere;
   font: 600 24px/1.2 var(--font-display);
-}
-.footer-name span {
-  color: var(--accent-blue);
 }
 .footer-main p {
   font-size: 13px;
@@ -797,9 +933,6 @@ svg {
   margin: 20px 0 16px;
   overflow-wrap: anywhere;
 }
-.detail-hero h1 span {
-  color: var(--accent-blue);
-}
 .detail-category {
   font-size: 13px;
   line-height: 1.7;
@@ -821,13 +954,15 @@ svg {
   border: 1px solid var(--border-subtle);
 }
 .software-summary {
+  position: relative;
   background: var(--bg-secondary);
-  border-top: 2px solid var(--accent);
+  border-top: 2px solid transparent;
   padding: 32px;
   color: var(--text-secondary);
 }
 .software-summary > svg {
-  color: var(--accent);
+  color: var(--neon-core);
+  filter: var(--neon-stroke-soft);
 }
 .software-summary h2 {
   font: 650 28px/1.3 var(--font-display);
@@ -856,7 +991,8 @@ svg {
 }
 .detail-sidebar > span {
   font: 500 10px/1.6 var(--font-label);
-  color: var(--accent);
+  color: var(--neon-core);
+  text-shadow: var(--neon-text);
   margin-bottom: 14px;
 }
 .detail-sidebar a {
@@ -911,14 +1047,16 @@ svg {
   counter-reset: methods;
 }
 .method-grid li {
+  position: relative;
   counter-increment: methods;
-  border-top: 2px solid var(--border-subtle);
+  border-top: 2px solid transparent;
   padding-top: 18px;
 }
-.method-grid li:before {
+.method-grid li::before {
   content: "0" counter(methods);
   display: block;
-  color: var(--accent-blue);
+  color: var(--neon-blue-core);
+  text-shadow: var(--neon-text-blue);
   font: 400 11px/1.6 var(--font-label);
   margin-bottom: 14px;
 }
@@ -935,9 +1073,14 @@ svg {
   margin-block: 24px;
 }
 .finding-values div {
-  border-left: 2px solid var(--accent);
+  position: relative;
+  border-left: 2px solid transparent;
   padding: 8px 16px;
   background: var(--bg-secondary);
+}
+.finding-values div::before {
+  background: var(--neon-cyan);
+  box-shadow: var(--neon-line-soft);
 }
 .finding-values dt {
   color: var(--text-secondary);
@@ -966,7 +1109,8 @@ svg {
   line-height: 1.75;
 }
 .detail-list svg {
-  color: var(--accent);
+  color: var(--neon-core);
+  filter: var(--neon-stroke-soft);
   margin-top: 5px;
 }
 .research-figure {
@@ -1104,71 +1248,73 @@ svg {
   background: var(--bg-secondary);
 }
 .workflow-strip svg {
-  color: var(--accent);
+  color: var(--neon-core);
+  filter: var(--neon-stroke-soft);
 }
-/* A sharp original, a silhouette bloom from the same source, and a soft spill.
-   Screen blending makes the black pixels neutral on both image layers. */
+/* Screen blends the sharp image and filtered highlights into local light spill. */
 .bio-illumination {
-  --bloom-scale: 1;
-  --bloom-radius: 8px;
-  --bloom-gain: 1.9;
-  --bloom-opacity: 0.78;
-  --spill-cyan: 17%;
-  --spill-blue: 9%;
-  --spill-shape: ellipse at 50% 50%;
+  --bloom-opacity: 0.87;
+  --spill-cyan: 25%;
+  --spill-blue: 16%;
+  --spill-shape: ellipse 57% 54% at center;
   position: relative;
   isolation: isolate;
   mix-blend-mode: screen;
   display: block;
   max-width: 100%;
 }
-.bio-illumination[data-intensity="hero"] {
-  --bloom-radius: 15px;
-  --bloom-gain: 2.4;
-  --bloom-opacity: 0.83;
-  --spill-cyan: 32%;
+.bio-dna {
+  --bloom-opacity: 1;
+  --spill-cyan: 46%;
+  --spill-blue: 37%;
 }
-.bio-illumination[data-intensity="strong"] {
-  --bloom-radius: 11px;
-  --bloom-gain: 2.05;
-  --bloom-opacity: 0.79;
+.bio-vesicles {
+  --bloom-opacity: 0.95;
+  --spill-cyan: 37%;
+  --spill-blue: 26%;
+  --spill-shape: ellipse 56% 54% at 52% 48%;
+}
+.bio-golgi-er {
+  --spill-cyan: 34%;
+  --spill-blue: 22%;
+}
+.bio-nuclei {
+  --bloom-opacity: 0.8;
   --spill-cyan: 25%;
-  --spill-blue: 14%;
-}
-.bio-illumination[data-intensity="subtle"] {
-  --bloom-radius: 5px;
-  --bloom-gain: 1.65;
-  --bloom-opacity: 0.68;
-  --spill-cyan: 11%;
-  --spill-blue: 5%;
+  --spill-blue: 17%;
 }
 .bio-illumination::before {
   content: "";
   position: absolute;
-  inset: -5%;
+  inset: -11% -5%;
   pointer-events: none;
   background: radial-gradient(
     var(--spill-shape),
-    color-mix(in srgb, var(--bio-cyan) var(--spill-cyan), transparent),
-    color-mix(in srgb, var(--bio-blue) var(--spill-blue), transparent) 39%,
-    transparent 71%
+    color-mix(in srgb, var(--neon-cyan) var(--spill-cyan), transparent),
+    color-mix(in srgb, var(--neon-blue) var(--spill-blue), transparent) 38%,
+    transparent 83%
   );
 }
-.bio-vesicles {
-  --spill-shape: ellipse at 54% 48%;
+.bio-golgi-er::before,
+.bio-nuclei::before {
+  inset: -15% -8%;
 }
 .bio-dna::before {
   background:
     radial-gradient(
       ellipse 43% 45% at 34% 65%,
-      color-mix(in srgb, var(--bio-cyan) var(--spill-cyan), transparent),
+      color-mix(in srgb, var(--neon-cyan) var(--spill-cyan), transparent),
       transparent 75%
     ),
     radial-gradient(
       ellipse 45% 47% at 65% 36%,
-      color-mix(in srgb, var(--bio-blue) var(--spill-cyan), transparent),
+      color-mix(in srgb, var(--neon-blue) var(--spill-blue), transparent),
       transparent 75%
     );
+}
+.bio-filter {
+  position: absolute;
+  pointer-events: none;
 }
 .biological-art,
 .bio-bloom {
@@ -1186,8 +1332,6 @@ svg {
   position: absolute;
   inset: 0;
   height: 100%;
-  filter: brightness(var(--bloom-gain)) saturate(1.3)
-    blur(calc(var(--bloom-radius) * var(--bloom-scale)));
   opacity: var(--bloom-opacity);
   pointer-events: none;
 }
@@ -1274,10 +1418,6 @@ svg {
 .method-protein figcaption {
   margin-top: 8px;
 }
-.timeline-dot {
-  border-radius: 50%;
-  box-shadow: var(--glow-subtle);
-}
 .contact-section {
   position: relative;
   isolation: isolate;
@@ -1293,27 +1433,18 @@ svg {
   right: -12%;
   top: 10%;
   border-radius: 50%;
-  border: 1px solid var(--accent-blue);
+  border: 1px solid var(--neon-blue-core);
   box-shadow:
     inset 8px 0 40px rgba(0, 136, 255, 0.18),
-    var(--glow-subtle);
-  opacity: 0.45;
+    var(--neon-line-soft);
+  opacity: 0.55;
 }
 .contact-content {
   position: relative;
 }
-.button-primary:focus-visible {
-  box-shadow: var(--glow-medium);
-}
 @media (hover: hover) {
-  .project-card:hover {
-    border-color: var(--border-active);
-  }
-  .hero .button-primary:hover {
-    box-shadow: var(--glow-feature);
-  }
-  .button-primary:hover {
-    box-shadow: var(--glow-medium);
+  .project-card:hover::before {
+    background: var(--neon-cyan);
   }
 }
 @media (max-width: 1100px) {
@@ -1478,11 +1609,8 @@ svg {
   .hero-scene .art-dna {
     max-height: 280px;
   }
-  .bio-illumination {
-    --bloom-scale: 0.68;
-  }
   .bio-illumination::before {
-    inset: 0;
+    inset: -7% 0;
   }
   .cellular-context .bio-golgi-er {
     width: 130px;
@@ -1509,9 +1637,6 @@ svg {
   }
   .project-graphic .bio-vesicles {
     width: 220px;
-  }
-  .project-card {
-    position: relative;
   }
   .project-teal .project-card-bottom {
     grid-row: 3;
