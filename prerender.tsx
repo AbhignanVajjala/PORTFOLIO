@@ -2,8 +2,7 @@ import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import type { Plugin } from "vite";
 import { AppRoutes } from "./src/App";
-import { projects } from "./src/data";
-import { siteMetadata, siteUrl } from "./src/seo";
+import { publicRoutes, siteMetadata, siteUrl } from "./src/seo";
 
 function escapeHtml(value: string) {
   return value
@@ -68,11 +67,10 @@ export function prerenderPortfolio(): Plugin {
         }
         const template = index.source;
         index.source = renderPage(template, "/");
-        for (const project of projects) {
-          const path = `/projects/${project.id}`;
+        for (const path of publicRoutes.slice(1)) {
           this.emitFile({
             type: "asset",
-            fileName: `projects/${project.id}.html`,
+            fileName: `${path.slice(1)}.html`,
             source: renderPage(template, path),
           });
         }
@@ -86,11 +84,7 @@ export function prerenderPortfolio(): Plugin {
           fileName: "robots.txt",
           source: `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
         });
-        const paths = [
-          "/",
-          ...projects.map((project) => `/projects/${project.id}`),
-        ];
-        const sitemapEntries = paths
+        const sitemapEntries = publicRoutes
           .map((path) => `  <url><loc>${siteUrl}${path}</loc></url>`)
           .join("\n");
         this.emitFile({

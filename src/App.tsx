@@ -5,18 +5,17 @@ import {
   Route,
   Routes,
   useLocation,
+  useNavigationType,
 } from "react-router-dom";
 import {
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   BookOpen,
   Braces,
   ChartNoAxesCombined,
+  ChevronDown,
   ChevronRight,
   CircleDot,
   Dna,
-  ExternalLink,
   Github,
   Linkedin,
   Menu,
@@ -32,30 +31,56 @@ import {
   type Conference,
   type Project,
 } from "./data";
-import { Reveal, SectionHeading, ToolkitVisual } from "./Visuals";
+import { Reveal, ToolkitVisual } from "./Visuals";
 import { FluxVisual } from "./FluxVisual";
 import { BiologicalArtwork } from "./BiologicalArtwork";
 import { HelixScene } from "./HelixScene";
 import { siteMetadata } from "./seo";
-import { RankingEvidence, ResearchFigure } from "./ResearchEvidence";
-
-const externalProps = { target: "_blank", rel: "noopener noreferrer" } as const;
+import { AgentSkillsPage, FlagshipShowcase } from "./AgentSkills";
+import { ExoTargetPage, FluxnovaPage } from "./ResearchProjects";
+import { externalProps, ProjectLinks } from "./ProjectPresentation";
 
 function ScrollManager() {
   const { key, hash } = useLocation();
+  const navigation = useNavigationType();
   const previousKey = useRef(key);
+  const positions = useRef(new Map<string, number>());
+  useEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => {
+      window.history.scrollRestoration = previous;
+    };
+  }, []);
+
   useEffect(() => {
     const navigated = previousKey.current !== key;
     previousKey.current = key;
-    if (hash) {
-      const target = document.getElementById(hash.slice(1));
-      if (navigated) target?.focus({ preventScroll: true });
-      target?.scrollIntoView();
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (target) {
+      let disclosure = target.closest("details");
+      while (disclosure) {
+        disclosure.open = true;
+        disclosure = disclosure.parentElement?.closest("details") ?? null;
+      }
+    }
+    const restore =
+      navigation === "POP" ? positions.current.get(key) : undefined;
+    if (target && restore === undefined) {
+      const focusTarget =
+        target instanceof HTMLDetailsElement
+          ? target.querySelector("summary")
+          : target;
+      focusTarget?.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: "instant" });
     } else if (navigated) {
       document.getElementById("main-content")?.focus({ preventScroll: true });
-      window.scrollTo({ top: 0, behavior: "instant" });
+      window.scrollTo({ top: restore ?? 0, behavior: "instant" });
     }
-  }, [key, hash]);
+    const record = () => positions.current.set(key, window.scrollY);
+    window.addEventListener("scroll", record, { passive: true });
+    return () => window.removeEventListener("scroll", record);
+  }, [key, hash, navigation]);
   return null;
 }
 
@@ -81,13 +106,17 @@ function Header() {
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
   const isCurrent = (url: string) =>
-    (url === "/#projects" && location.pathname.startsWith("/projects/")) ||
+    (url === "/research" &&
+      location.pathname.replace(/\/+$/, "") === "/research") ||
+    (url === "/#projects" &&
+      (location.pathname.startsWith("/projects/") ||
+        location.hash === "#agent-skills")) ||
     (location.pathname === "/" && (location.hash || "#home") === url.slice(1));
   const nav = [
     ["Home", "/#home"],
     ["Projects", "/#projects"],
     ["About", "/#about"],
-    ["Research", "/#research"],
+    ["Research", "/research"],
     ["Contact", "/#contact"],
   ];
   return (
@@ -177,7 +206,7 @@ function Footer() {
           <Link to="/#home">Home</Link>
           <Link to="/#projects">Projects</Link>
           <Link to="/#about">About</Link>
-          <Link to="/#research">Research</Link>
+          <Link to="/research">Research</Link>
           <Link to="/#contact">Contact</Link>
         </nav>
       </div>
@@ -211,52 +240,26 @@ function Footer() {
   );
 }
 
-function ProjectLinks({
+function ProjectCard({
   project,
-  detail = false,
+  question,
 }: {
   project: Project;
-  detail?: boolean;
+  question: string;
 }) {
-  return (
-    <div className="project-actions">
-      {!detail && (
-        <Link className="button button-primary" to={`/projects/${project.id}`}>
-          Explore Project <ArrowUpRight size={16} />
-        </Link>
-      )}
-      {project.demoUrl && (
-        <a
-          className={`button ${detail ? "button-primary" : "button-outline"}`}
-          href={project.demoUrl}
-          {...externalProps}
-        >
-          Interactive Demo <ExternalLink size={15} />
-        </a>
-      )}
-      <a className="text-link" href={project.sourceUrl} {...externalProps}>
-        View Source <ArrowUpRight size={15} />
-      </a>
-    </div>
-  );
-}
-
-function ProjectCard({ project }: { project: Project }) {
   return (
     <Reveal className="project-reveal">
       <article className={`project-card project-${project.accent}`}>
         <div className="project-card-content">
           <div>
             <div className="project-meta">
-              <span className="index-number">
-                0{projects.indexOf(project) + 1}
-              </span>
               <span className="tag">{project.category}</span>
             </div>
             <h3>
               {project.name}
               <span>.</span>
             </h3>
+            <p className="preview-question">{question}</p>
             <p className="project-short">{project.short}</p>
           </div>
           <div className="project-card-bottom">
@@ -289,7 +292,7 @@ function Hero() {
           <p className="hero-descriptor">{person.descriptor}</p>
           <p className="hero-intro">{person.intro}</p>
           <div className="hero-actions">
-            <Link className="button button-primary" to="/#projects">
+            <Link className="button button-primary" to="/#agent-skills">
               Explore Projects <ArrowUpRight size={17} />
             </Link>
             <a
@@ -313,37 +316,26 @@ function About() {
     <section className="section about-section" id="about" tabIndex={-1}>
       <div className="wrap about-layout">
         <div>
-          <SectionHeading
-            eyebrow="THE PERSON BEHIND THE WORK"
-            title="Curiosity, made computational."
-          />
+          <div className="section-heading">
+            <h2>About me</h2>
+          </div>
           <Reveal className="about-copy">
             <BiologicalArtwork kind="nuclei" />
             <p>
-              I’m pursuing a B.Tech in Biotechnology at {person.institute} (VNR
-              VJIET) in Hyderabad, India.
+              I’m a biotechnology undergraduate at VNR VJIET in Hyderabad. I use
+              computation to study receptor recognition in cancer and how cells
+              allocate resources.
             </p>
             <p>
-              My projects start with biological questions about receptor
-              recognition in cancer and the metabolic cost of making a product.
-              I’m interested in turning those questions into models whose
-              inputs, comparisons and limits can be inspected.
+              I build research tools that make assumptions and results easier to
+              inspect, from protein-ranking workflows to study-design checks.
             </p>
-            <p>
-              Alongside structural bioinformatics and metabolic modeling, I’m
-              developing research software that checks data and study designs. I
-              would like to explore computational drug discovery and methods for
-              evaluating scientific AI tools.
-            </p>
-            <div className="current-work">
-              <h3>Currently working on</h3>
-              <p>
-                <Link to="/projects/bioinformatics-agent-skills">
-                  Bioinformatics Agent Skills
-                </Link>{" "}
-                and the evaluation of its scientific checks and agent workflows.
-              </p>
-            </div>
+            <details id="toolkit" className="disclosure capabilities">
+              <summary>
+                Tools and methods <ChevronDown size={19} aria-hidden="true" />
+              </summary>
+              <Toolkit />
+            </details>
           </Reveal>
         </div>
         <Reveal className="interests-panel">
@@ -369,7 +361,7 @@ function About() {
 }
 
 function ConferenceEntry({ entry }: { entry: Conference }) {
-  const project = projects.find((item) => item.id === entry.projectId);
+  const project = entry.projectId ? projects[entry.projectId] : undefined;
   return (
     <li
       className={`timeline-item ${entry.featured ? "timeline-featured" : "timeline-compact"}`}
@@ -415,24 +407,64 @@ function ConferenceEntry({ entry }: { entry: Conference }) {
   );
 }
 
-function Research() {
+function ResearchJourneyPage() {
   return (
-    <section className="section research-section" id="research" tabIndex={-1}>
-      <div className="wrap">
-        <SectionHeading
-          eyebrow="RESEARCH JOURNEY"
-          title="Conversations beyond the lab."
-          intro="Research abstract acceptances and presentations, alongside conference participation."
-        />
-        <ol
-          className="timeline"
-          role="list"
-          aria-label="Research and conference timeline"
-        >
-          {conferences.map((entry) => (
-            <ConferenceEntry entry={entry} key={entry.title} />
-          ))}
-        </ol>
+    <main id="main-content" tabIndex={-1}>
+      <section
+        className="section research-section journey-section"
+        id="research"
+        tabIndex={-1}
+      >
+        <div className="wrap">
+          <header className="journey-header">
+            <h1>Research journey</h1>
+            <p>
+              Presentations, accepted abstracts and conferences that have shaped
+              my work.
+            </p>
+          </header>
+          <h2 className="sr-only" id="journey-timeline-title">
+            Conference timeline
+          </h2>
+          <ol
+            className="timeline"
+            role="list"
+            aria-labelledby="journey-timeline-title"
+          >
+            {conferences.map((entry) => (
+              <ConferenceEntry entry={entry} key={entry.title} />
+            ))}
+          </ol>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function ResearchInvitation() {
+  return (
+    <section
+      className="research-invitation"
+      id="research"
+      tabIndex={-1}
+      aria-labelledby="invitation-title"
+    >
+      <div className="wrap invitation-inner">
+        <div className="invitation-copy">
+          <h2 id="invitation-title">Beyond the screen</h2>
+          <p>
+            See where I’ve shared my work, which abstracts were accepted, and
+            the scientific meetings I’ve taken part in.
+          </p>
+          <Link className="button button-outline" to="/research">
+            Explore my research journey
+          </Link>
+        </div>
+        <div className="invitation-trace" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
       </div>
     </section>
   );
@@ -440,44 +472,38 @@ function Research() {
 
 function Toolkit() {
   return (
-    <section className="section toolkit-section" id="toolkit" tabIndex={-1}>
-      <div className="wrap">
-        <SectionHeading
-          eyebrow="TOOLS & METHODS"
-          title="A practical scientific toolkit."
-        />
-        <div className="toolkit-list">
-          {toolkit.map((item) => (
-            <div className="toolkit-row" key={item.category}>
-              <h3>{item.category}</h3>
-              <div className="toolkit-copy">
-                <p>{item.items}</p>
-                <a
-                  className="toolkit-evidence"
-                  href={item.url}
-                  {...externalProps}
-                >
-                  {item.evidence} <ArrowUpRight size={14} />
-                </a>
-              </div>
-              <ToolkitVisual kind={item.visual} />
+    <div className="capabilities-content">
+      <div className="toolkit-list">
+        {toolkit.map((item) => (
+          <div className="toolkit-row" key={item.category}>
+            <h3>{item.category}</h3>
+            <div className="toolkit-copy">
+              <p>{item.items}</p>
+              <a
+                className="toolkit-evidence"
+                href={item.url}
+                {...externalProps}
+              >
+                {item.evidence} <ArrowUpRight size={14} />
+              </a>
             </div>
-          ))}
-        </div>
-        <div className="rosalind-practice">
-          <p>
-            <BookOpen size={18} aria-hidden="true" /> Algorithm practice through
-            Rosalind
-          </p>
-          <a href={person.rosalind} {...externalProps}>
-            Rosalind profile <ArrowUpRight size={15} />
-          </a>
-          <a href={person.rosalindSolutions} {...externalProps}>
-            Browse solutions <ArrowUpRight size={15} />
-          </a>
-        </div>
+            <ToolkitVisual kind={item.visual} />
+          </div>
+        ))}
       </div>
-    </section>
+      <div className="rosalind-practice">
+        <p>
+          <BookOpen size={18} aria-hidden="true" /> Algorithm practice through
+          Rosalind
+        </p>
+        <a href={person.rosalind} {...externalProps}>
+          Rosalind profile <ArrowUpRight size={15} />
+        </a>
+        <a href={person.rosalindSolutions} {...externalProps}>
+          Browse solutions <ArrowUpRight size={15} />
+        </a>
+      </div>
+    </div>
   );
 }
 
@@ -517,218 +543,47 @@ function Contact() {
   );
 }
 
+const selectedResearch = [
+  {
+    project: projects["exo-target"],
+    question: "Which receptor–protein pairs are worth testing first?",
+  },
+  {
+    project: projects.fluxnova,
+    question: "How do growth constraints change what a microbe can make?",
+  },
+];
+
 export function Home() {
   return (
     <main id="main-content" tabIndex={-1}>
       <Hero />
-      <section className="section projects-section" id="projects" tabIndex={-1}>
-        <div className="wrap">
-          <SectionHeading
-            eyebrow="SELECTED WORK"
-            title="Research in motion."
-            intro="Two computational investigations, with the underlying results and the conditions that shape them."
-          />
-          <div className="project-list">
-            {projects.slice(0, 2).map((p) => (
-              <ProjectCard key={p.id} project={p} />
-            ))}
-          </div>
-          <article className="software-project">
-            <div>
-              <span className="eyebrow">RESEARCH SOFTWARE</span>
-              <h3>{projects[2].name}</h3>
-              <div
-                className="workflow-strip"
-                aria-label="Illustrative validation workflow"
-              >
-                <span>Inputs</span>
-                <ArrowRight size={14} aria-hidden="true" />
-                <span>Checks</span>
-                <ArrowRight size={14} aria-hidden="true" />
-                <span>Reports</span>
-              </div>
-              <p>{projects[2].short}</p>
+      <div id="projects" tabIndex={-1}>
+        <FlagshipShowcase />
+        <section
+          className="section projects-section"
+          id="selected-research"
+          tabIndex={-1}
+        >
+          <div className="wrap">
+            <div className="section-heading">
+              <h2>Selected research</h2>
             </div>
-            <Link className="text-link" to={`/projects/${projects[2].id}`}>
-              Explore software <ArrowUpRight size={16} />
-            </Link>
-          </article>
-        </div>
-      </section>
+            <div className="project-list">
+              {selectedResearch.map(({ project, question }) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  question={question}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
       <About />
-      <Research />
-      <Toolkit />
+      <ResearchInvitation />
       <Contact />
-    </main>
-  );
-}
-
-const detailNavigation = [
-  ["question", "Research question"],
-  ["methods", "Methods"],
-  ["findings", "Findings"],
-  ["evidence", "Evidence and reproducibility"],
-  ["limitations", "Limitations"],
-  ["implementation", "Research software"],
-  ["contribution", "My contribution"],
-  ["next-steps", "Next steps"],
-];
-
-function ProjectDetail({ project }: { project: Project }) {
-  const nextProject =
-    projects[(projects.indexOf(project) + 1) % projects.length];
-  return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className={`detail-page detail-${project.accent} ${project.demoUrl ? "" : "detail-software"}`}
-    >
-      <div className="detail-hero">
-        <div className="wrap">
-          <Link className="back-link" to="/#projects">
-            <ArrowLeft size={15} /> Back to projects
-          </Link>
-          <div className="detail-hero-grid">
-            <div>
-              <p className="detail-pretitle">
-                <span className="signal-dot" /> {project.status}
-              </p>
-              <h1>
-                {project.name}
-                <span aria-hidden="true">.</span>
-              </h1>
-              <p className="detail-category">{project.category}</p>
-              <p className="detail-lede">{project.overview}</p>
-              <ProjectLinks project={project} detail />
-              {project.id === "exo-target" && (
-                <BiologicalArtwork kind="vesicles" />
-              )}
-            </div>
-            <div className="detail-visual">
-              {project.heroFigure ? (
-                <ResearchFigure figure={project.heroFigure} headingLevel={2} />
-              ) : project.demoUrl ? (
-                <FluxVisual />
-              ) : (
-                <div className="software-summary">
-                  <Braces size={34} aria-hidden="true" />
-                  <h2>Checks before claims.</h2>
-                  <p>
-                    Sample identity, study design and numerical feasibility.
-                  </p>
-                  <p>
-                    Implemented with synthetic fixtures and explicit evidence
-                    boundaries.
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="wrap detail-content">
-        <nav className="detail-sidebar" aria-label="On this page">
-          <span>ON THIS PAGE</span>
-          {detailNavigation.map(([id, label]) => (
-            <Link to={`#${id}`} key={id}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="detail-sections">
-          <section id="question" tabIndex={-1}>
-            <h2>Research question</h2>
-            <p className="big-statement">{project.question}</p>
-            <p>{project.context}</p>
-          </section>
-          <section id="methods" tabIndex={-1}>
-            <h2>Methods</h2>
-            <div className="method-intro">
-              <p>{project.methodsIntro}</p>
-              {project.id === "exo-target" && (
-                <BiologicalArtwork kind="protein" />
-              )}
-            </div>
-            <ol className="method-grid" aria-label="Method overview">
-              {project.methods.map(({ title, text }) => (
-                <li key={title}>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-          <section id="findings" tabIndex={-1}>
-            <h2>Findings</h2>
-            {project.findings.map(({ title, text, values, figure }) => (
-              <article className="finding" key={title}>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                {values && (
-                  <dl className="finding-values">
-                    {values.map(({ label, value }) => (
-                      <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-                {figure && <ResearchFigure figure={figure} />}
-              </article>
-            ))}
-          </section>
-          <section id="evidence" tabIndex={-1}>
-            <h2>Evidence and reproducibility</h2>
-            <h3>{project.evidence.title}</h3>
-            <p>{project.evidence.text}</p>
-            <a
-              className="text-link"
-              href={project.evidence.sourceUrl}
-              {...externalProps}
-            >
-              {project.evidence.sourceLabel} <ArrowUpRight size={15} />
-            </a>
-            {project.id === "exo-target" && <RankingEvidence />}
-          </section>
-          <section id="limitations" tabIndex={-1}>
-            <h2>Limitations</h2>
-            <ul className="detail-list">
-              {project.limitations.map((limitation) => (
-                <li key={limitation}>
-                  <CircleDot size={17} aria-hidden="true" />
-                  <span>{limitation}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section id="implementation" tabIndex={-1}>
-            <h2>Research software</h2>
-            <p>{project.implementation}</p>
-          </section>
-          <section id="contribution" tabIndex={-1}>
-            <h2>My contribution</h2>
-            <p>{project.contribution}</p>
-          </section>
-          <section id="next-steps" tabIndex={-1}>
-            <h2>Next steps</h2>
-            <ul className="detail-list">
-              {project.nextSteps.map((step) => (
-                <li key={step}>
-                  <ArrowRight size={17} aria-hidden="true" />
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      </div>
-      <div className="wrap next-project">
-        <span>NEXT PROJECT</span>
-        <Link to={`/projects/${nextProject.id}`}>
-          {nextProject.name} <ArrowRight size={24} />
-        </Link>
-      </div>
     </main>
   );
 }
@@ -766,14 +621,26 @@ export function AppRoutes() {
       <Header />
       <Routes>
         <Route path="/" element={<Home />} />
-        {projects.map((project) => (
-          <Route
-            key={project.id}
-            caseSensitive
-            path={`/projects/${project.id}`}
-            element={<ProjectDetail key={project.id} project={project} />}
-          />
-        ))}
+        <Route
+          path="/research"
+          caseSensitive
+          element={<ResearchJourneyPage />}
+        />
+        <Route
+          path="/projects/bioinformatics-agent-skills"
+          caseSensitive
+          element={<AgentSkillsPage />}
+        />
+        <Route
+          path="/projects/exo-target"
+          caseSensitive
+          element={<ExoTargetPage />}
+        />
+        <Route
+          path="/projects/fluxnova"
+          caseSensitive
+          element={<FluxnovaPage />}
+        />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

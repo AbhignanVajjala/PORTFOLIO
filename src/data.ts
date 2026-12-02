@@ -18,8 +18,16 @@ export type ResearchFigure = {
   height: number;
 };
 
+export const projectOrder = [
+  "bioinformatics-agent-skills",
+  "exo-target",
+  "fluxnova",
+] as const;
+
+export type ProjectId = (typeof projectOrder)[number];
+
 export type Project = {
-  id: string;
+  id: ProjectId;
   name: string;
   category: string;
   status: string;
@@ -54,7 +62,7 @@ export type Conference = {
   status: "Participated" | "Abstract Accepted" | "Attended" | "Presented";
   description: string;
   details?: string;
-  projectId?: string;
+  projectId?: ProjectId;
   url?: string;
   linkLabel?: string;
   featured: boolean;
@@ -104,8 +112,8 @@ export const person = {
     "https://github.com/AbhignanVajjala/Rosalind-Bioinformatics-Stronghold-Solutions",
 };
 
-export const projects: Project[] = [
-  {
+export const projects: Record<ProjectId, Project> = {
+  "exo-target": {
     id: "exo-target",
     name: "EXO-TARGET",
     accent: "teal",
@@ -174,7 +182,7 @@ export const projects: Project[] = [
     sourceUrl: "https://github.com/AbhignanVajjala/TNBC-PROJECT",
     demoUrl: "https://tnbc-project-iota.vercel.app/",
   },
-  {
+  fluxnova: {
     id: "fluxnova",
     name: "FLUXNOVA",
     accent: "violet",
@@ -265,20 +273,20 @@ export const projects: Project[] = [
     sourceUrl: "https://github.com/AbhignanVajjala/Metaforge",
     demoUrl: "https://metaforge-xi.vercel.app/",
   },
-  {
+  "bioinformatics-agent-skills": {
     id: "bioinformatics-agent-skills",
     name: "Bioinformatics Agent Skills",
     accent: "teal",
     category: "Research software · Bioinformatics workflows",
     status: "Experimental research software",
     short:
-      "Reusable research instructions and executable checks for bioinformatics data, study designs and computational workflows.",
+      "An open-source library that gives AI agents bioinformatics instructions, with optional tools for checking data and study design.",
     overview:
-      "An experimental open-source collection that makes selected scientific assumptions explicit before analysis. It brings together agent instructions, seven validators, synthetic workflows and evaluation infrastructure.",
+      "Load workflow instructions into a compatible agent host. Add the Python toolkit separately when you need executable checks, and use the worked examples to see what the checks cover.",
     question:
       "How can research software detect mismatched samples, confounded designs, pseudoreplication or infeasible model outputs before those errors reach a scientific claim?",
     context:
-      "The collection’s 17 skills comprise seven domain workflows and ten foundation or maintainer workflows. Documented examples span bulk RNA-seq readiness, donor-aware pseudobulk, metabolic models, enrichment and descriptive multi-omics association.",
+      "The current library has a discoverable core and opt-in research and maintainer skills. The historical technical record below covers work on bulk RNA-seq readiness, donor-aware pseudobulk, metabolic models, enrichment and descriptive multi-omics association.",
     methodsIntro:
       "The software uses explicit input declarations, deterministic validation gates, synthetic positive and failure controls, and recorded execution evidence.",
     methods: [
@@ -317,7 +325,7 @@ export const projects: Project[] = [
     ],
     sourceUrl: "https://github.com/AbhignanVajjala/Bioinformatics-agent-skills",
   },
-];
+};
 
 export const conferences: Conference[] = [
   {

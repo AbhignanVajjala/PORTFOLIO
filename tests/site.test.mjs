@@ -5,10 +5,25 @@ import { test } from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 const home = read("dist/index.html").replace(/<!--[\s\S]*?-->/g, "");
+const journey = read("dist/research.html").replace(/<!--[\s\S]*?-->/g, "");
 const routes = ["exo-target", "fluxnova", "bioinformatics-agent-skills"];
 
-test("all seven academic milestones survive static rendering in event order", () => {
-  const dates = [...home.matchAll(/<time[^>]+dateTime="([^"]+)"/gi)].map(
+test("the flagship follows the hero and the homepage invites visitors to the separate timeline", () => {
+  assert.match(
+    home,
+    /<\/section><div id="projects"[^>]*><section class="flagship-section" id="agent-skills"/,
+  );
+  assert.ok(
+    home.indexOf('id="agent-skills"') < home.indexOf('id="selected-research"'),
+  );
+  assert.match(home, /id="research"[^>]*aria-labelledby="invitation-title"/);
+  assert.match(home, /href="\/research"[^>]*>Explore my research journey/);
+  assert.doesNotMatch(home, /class="timeline-item|<time[^>]+dateTime=/);
+  assert.match(home, /<details id="toolkit" class="disclosure capabilities">/);
+});
+
+test("all seven academic milestones prerender on the indexable research route in event order", () => {
+  const dates = [...journey.matchAll(/<time[^>]+dateTime="([^"]+)"/gi)].map(
     (match) => match[1],
   );
   assert.deepEqual(dates, [
@@ -21,25 +36,40 @@ test("all seven academic milestones survive static rendering in event order", ()
     "2026-11-26",
   ]);
   assert.equal(
-    (home.match(/class="status-pill status-abstract-accepted"/g) ?? []).length,
+    (journey.match(/class="status-pill status-abstract-accepted"/g) ?? [])
+      .length,
     3,
   );
   assert.equal(
-    (home.match(/class="status-pill status-participated"/g) ?? []).length,
+    (journey.match(/class="status-pill status-participated"/g) ?? []).length,
     3,
   );
   assert.equal(
-    (home.match(/class="status-pill status-presented"/g) ?? []).length,
+    (journey.match(/class="status-pill status-presented"/g) ?? []).length,
     1,
   );
-  assert.match(home, /Poster abstract accepted/);
-  assert.match(home, /sole member of Team PHOENIX/);
+  assert.match(journey, /Poster abstract accepted/);
+  assert.match(journey, /sole member of Team PHOENIX/);
+  assert.match(journey, /<title>Research Journey \| Abhignan Vajjala<\/title>/);
+  assert.match(
+    journey,
+    /rel="canonical" href="https:\/\/abhignanvajjala.vercel.app\/research"/,
+  );
+  assert.match(journey, /name="robots" content="index, follow"/);
+  assert.match(
+    read("dist/sitemap.xml"),
+    /<loc>https:\/\/abhignanvajjala.vercel.app\/research<\/loc>/,
+  );
 });
 
 test("every project has static content, a unique sharing image and a matching canonical", () => {
   for (const slug of routes) {
     const html = read(`dist/projects/${slug}.html`);
     assert.equal((html.match(/<title>/g) ?? []).length, 1);
+    assert.match(
+      html,
+      /<details id="technical-details" class="disclosure technical-record">/,
+    );
     const title = html.match(/<title>([^<]+)<\/title>/)[1];
     assert.ok(title.includes(" | Abhignan Vajjala"));
     assert.ok(!title.includes("—"));
@@ -76,6 +106,7 @@ test("generated findings and figure assets are present before client JavaScript 
   assert.match(exo, /Selected shortlist entries/);
   assert.match(exo, /0\.803/);
   assert.match(flux, /7\.96%/);
+  assert.match(flux, /Original solver runs remain incompletely reproducible\./);
   for (const filename of [
     "exo-cd44-thbs1.png",
     "exo-rank-sensitivity.png",
@@ -124,7 +155,7 @@ test("both FLUXNOVA diagrams prerender their named routes, static arrows, and sc
 });
 
 test("ANVESHAN retains its event information without linking the later project", () => {
-  const entry = home
+  const entry = journey
     .split('<time class="timeline-date" dateTime="2026-11-13">')[1]
     .split('<time class="timeline-date" dateTime="2026-11-26">')[0];
   assert.match(entry, /AIU ANVESHAN/);
@@ -133,6 +164,18 @@ test("ANVESHAN retains its event information without linking the later project",
   assert.doesNotMatch(entry, /href="[^"\s]*(?:exo-target|tnbc-project)/);
   assert.match(home, /href="\/projects\/exo-target"/);
   assert.match(read("dist/projects/exo-target.html"), /Interactive Demo/);
+});
+
+test("Agent Skills leads with a product explanation and a labeled synthetic fixture", () => {
+  const agent = read("dist/projects/bioinformatics-agent-skills.html");
+  assert.match(agent, /optional tools for checking data and study design/);
+  assert.match(agent, /Synthetic walkthrough with scripted results/);
+  assert.match(agent, /Blocked by confounding/);
+  assert.match(agent, /type="radio" name="batch-design"/);
+  assert.equal((agent.match(/aria-controls="skill-detail"/g) ?? []).length, 7);
+  assert.match(agent, /\/blob\/main\/INSTALL\.md/);
+  assert.match(agent, /\/blob\/main\/docs\/compatibility\.md/);
+  assert.match(agent, /98a9456132fb474996f4c5d566065925ed79551b\/evals\//);
 });
 
 test("the toolkit renders a visual and the original evidence link for each category", () => {

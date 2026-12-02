@@ -73,28 +73,6 @@ export function ToolkitVisual({
   );
 }
 
-export function SectionHeading({
-  eyebrow,
-  title,
-  intro,
-}: {
-  eyebrow: string;
-  title: string;
-  intro?: string;
-}) {
-  return (
-    <div className="section-heading">
-      <div className="section-heading-line">
-        <span className="eyebrow">
-          <i className="eyebrow-dot" /> {eyebrow}
-        </span>
-      </div>
-      <h2>{title}</h2>
-      {intro && <p>{intro}</p>}
-    </div>
-  );
-}
-
 export function Reveal({
   children,
   className = "",

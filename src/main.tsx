@@ -9,6 +9,7 @@ import "@fontsource/dm-mono/500.css";
 import "@fontsource-variable/manrope/index.css";
 import App from "./App";
 import "./style.css";
+import "./phase-one.css";
 
 const root = document.getElementById("root")!;
 const app = (

@@ -1,6 +1,6 @@
 # Abhignan Vajjala — Research Portfolio
 
-A React, TypeScript, and Vite portfolio for undergraduate computational biology projects and scientific software. The visual system uses true black, electric cyan, Manrope Variable headings, DM Sans body text, and DM Mono metadata. Six original generated biological illustrations are stored locally as responsive WebP assets. One stylesheet defines the shared palette, illumination, and responsive layouts.
+A React, TypeScript, and Vite portfolio for undergraduate computational biology projects and scientific software. The visual system uses true black, electric cyan, Manrope Variable headings, DM Sans body text, and DM Mono metadata. Six original generated biological illustrations are stored locally as responsive WebP assets.
 
 ## Run locally
 
@@ -23,15 +23,17 @@ npm run preview
 
 1. Commit the portfolio files and push them to the GitHub repository’s `main` branch. Then import that repository into Vercel.
 2. Select the **Vite** framework preset. Use `npm run build` as the build command and `dist` as the output directory.
-3. Deploy. The Vite build prerenders the homepage and all project pages. Vercel serves these files at their extensionless URLs, and React hydrates them for client navigation.
+3. Deploy. The Vite build prerenders the homepage, three project pages, and `/research`. Vercel serves these files at their extensionless URLs, and React hydrates them for client navigation.
 
 No environment variables or backend services are required.
 
 ## Update content
 
-All personal links, projects, conference statuses, research interests, and toolkit evidence links are in `src/data.ts`. The two model investigations retain their demo URLs. Bioinformatics Agent Skills has a compact software entry and a project route.
+Personal links, project records, conference statuses, and toolkit evidence links are in `src/data.ts`. The homepage leads with Bioinformatics Agent Skills and links to the full conference record at `/research`. The toolkit opens from the About section.
 
-`src/App.tsx` contains the reusable sections, cards, navigation, and project routes. `src/BiologicalArtwork.tsx` renders the six responsive artwork categories; `src/HelixScene.tsx` adapts the recovered scroll phase, interpolation, visibility pause and reduced-motion behavior from commit `a640c1b` to the new DNA raster artwork. This is scroll-responsive image motion, not an interactive 3D molecular viewer. `src/Visuals.tsx` retains the explanatory metabolic-flow schematic. `src/style.css` defines the semantic design tokens and responsive visual system. Font packages are self-hosted with swap loading. `public/` contains the artwork, scientific figures, favicon and social preview assets.
+`src/App.tsx` contains the homepage, research journey, and navigation. `src/AgentSkills.tsx` contains the product page, source-backed quick start, and scripted study-design example. `src/ResearchProjects.tsx` presents EXO-TARGET and FLUXNOVA, with the full technical records rendered by `src/ProjectPresentation.tsx`.
+
+`src/BiologicalArtwork.tsx` renders the responsive artwork. `src/HelixScene.tsx` handles scroll-responsive DNA motion and `src/FluxVisual.tsx` renders directional carbon-flow animation. `src/style.css` holds the shared visual system, and `src/phase-one.css` holds the Phase 1 page compositions. Font packages are self-hosted with swap loading. `public/` contains the artwork, figures, favicon, and sharing images.
 
 See [artwork provenance](public/artwork/README.md) for the placement map, generation prompts and evidence boundaries.
 
