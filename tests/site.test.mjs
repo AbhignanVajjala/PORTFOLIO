@@ -17,7 +17,19 @@ test("the flagship follows the hero and the homepage invites visitors to the sep
     home.indexOf('id="agent-skills"') < home.indexOf('id="selected-research"'),
   );
   assert.match(home, /id="research"[^>]*aria-labelledby="invitation-title"/);
-  assert.match(home, /href="\/research"[^>]*>Explore my research journey/);
+  const invitation = home.match(
+    /<a class="journey-link"[^>]*>[\s\S]*?<\/a>/,
+  )?.[0];
+  assert.ok(invitation);
+  assert.match(invitation, /href="\/research"/);
+  assert.match(
+    invitation,
+    /aria-labelledby="invitation-title invitation-action"/,
+  );
+  assert.match(invitation, /Where science has taken me\./);
+  assert.match(invitation, /Explore my journey/);
+  assert.doesNotMatch(invitation, /<button|<a[^>]*>[\s\S]*<a\b/);
+  assert.ok(!home.includes("invitation-trace"));
   assert.doesNotMatch(home, /class="timeline-item|<time[^>]+dateTime=/);
   assert.match(home, /<details id="toolkit" class="disclosure capabilities">/);
 });
@@ -166,13 +178,29 @@ test("ANVESHAN retains its event information without linking the later project",
   assert.match(read("dist/projects/exo-target.html"), /Interactive Demo/);
 });
 
-test("Agent Skills leads with a product explanation and a labeled synthetic fixture", () => {
+test("Agent Skills shows an illustrative request and keeps the synthetic fixture optional", () => {
   const agent = read("dist/projects/bioinformatics-agent-skills.html");
-  assert.match(agent, /optional tools for checking data and study design/);
-  assert.match(agent, /Synthetic walkthrough with scripted results/);
+  assert.match(home, /class="skill-in-use skill-teaser"/);
+  assert.match(agent, /<figcaption>Illustrative example<\/figcaption>/);
+  assert.match(agent, /What the instructions ask the agent to check/);
+  assert.match(agent, /I built an open-source library of skills/);
+  assert.match(
+    agent,
+    /<details class="disclosure batch-example" id="example">/,
+  );
+  assert.match(agent, /<details class="disclosure sample-details">/);
+  assert.match(
+    agent,
+    /Synthetic samples with scripted outcomes drawn from the source test/,
+  );
   assert.match(agent, /Blocked by confounding/);
   assert.match(agent, /type="radio" name="batch-design"/);
-  assert.equal((agent.match(/aria-controls="skill-detail"/g) ?? []).length, 7);
+  assert.equal(
+    (agent.match(/\.agents\/skills\/[^/"]+\/SKILL\.md"/g) ?? []).length,
+    7,
+  );
+  assert.ok(!agent.includes("agent-workflow"));
+  assert.match(agent, /\/releases\/tag\/v0\.3\.1/);
   assert.match(agent, /\/blob\/main\/INSTALL\.md/);
   assert.match(agent, /\/blob\/main\/docs\/compatibility\.md/);
   assert.match(agent, /98a9456132fb474996f4c5d566065925ed79551b\/evals\//);

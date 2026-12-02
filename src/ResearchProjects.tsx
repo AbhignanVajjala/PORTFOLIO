@@ -1,12 +1,4 @@
 import { Link } from "react-router-dom";
-import {
-  Binoculars,
-  Combine,
-  Filter,
-  Layers3,
-  Network,
-  Zap,
-} from "lucide-react";
 import { BiologicalArtwork } from "./BiologicalArtwork";
 import { FluxVisual } from "./FluxVisual";
 import { CandidateInterface } from "./ProjectIllustrations";
@@ -22,39 +14,6 @@ import results from "./research-results.json";
 
 const exo = projects["exo-target"];
 const flux = projects.fluxnova;
-
-const exoSteps = [
-  {
-    icon: Binoculars,
-    title: "Choose candidates",
-    text: "Select vesicle-associated and background candidates for TNBC-associated receptors.",
-  },
-  {
-    icon: Layers3,
-    title: "Model the complex",
-    text: "Use AlphaFold predictions to estimate structural and interface confidence.",
-  },
-  {
-    icon: Zap,
-    title: "Estimate energetics",
-    text: "Use PRODIGY to estimate binding free energy from the modeled structure.",
-  },
-  {
-    icon: Network,
-    title: "Check associations",
-    text: "Use STRING to check prior associations, largely from literature in this dataset.",
-  },
-  {
-    icon: Combine,
-    title: "Combine evidence",
-    text: "Rank using available scores and keep evidence coverage visible.",
-  },
-  {
-    icon: Filter,
-    title: "Filter for surface feasibility",
-    text: "Use UniProt annotations to assess possible exposure on the vesicle surface.",
-  },
-];
 
 const exoStages = [
   { label: "Candidate pairs evaluated", count: results.exo.pairs },
@@ -77,9 +36,9 @@ export function ExoTargetPage() {
         visual={<BiologicalArtwork kind="vesicles" priority />}
       >
         <p className="detail-lede">
-          Which exosomal proteins could interact with receptors associated with
-          triple-negative breast cancer? EXO-TARGET prioritizes pairs for
-          experimental follow-up.
+          I built EXO-TARGET to shortlist proteins on extracellular vesicles
+          that might interact with receptors associated with triple-negative
+          breast cancer.
         </p>
         <ProjectLinks project={exo} detail />
       </ProjectHero>
@@ -89,32 +48,18 @@ export function ExoTargetPage() {
         tabIndex={-1}
       >
         <div className="story-intro">
-          <h2>Could the two proteins meet?</h2>
+          <h2>The vesicle surface matters</h2>
           <p>
-            A plausible match needs both a candidate interaction and a reason
-            the vesicle protein could face outward. The investigation considers
-            both before narrowing the shortlist.
+            The vesicle protein would need to face outward to meet a receptor on
+            a tumor cell. I ranked candidate pairs using structural predictions,
+            estimated binding energies and prior associations. Then I used
+            surface annotations to narrow the list.
           </p>
+          <Link className="text-link" to="#methods">
+            Read the full scoring method
+          </Link>
         </div>
         <CandidateInterface />
-      </section>
-      <section
-        className="wrap story-section exo-workflow"
-        aria-labelledby="exo-workflow-title"
-      >
-        <h2 id="exo-workflow-title">How the shortlist was built</h2>
-        <ol className="research-steps">
-          {exoSteps.map((step) => (
-            <li key={step.title}>
-              <step.icon size={21} aria-hidden="true" />
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </li>
-          ))}
-        </ol>
-        <Link className="text-link" to="#methods">
-          Read the full scoring method
-        </Link>
       </section>
       <section
         className="wrap story-section findings-layout"
@@ -122,15 +67,14 @@ export function ExoTargetPage() {
         tabIndex={-1}
       >
         <div className="story-intro">
-          <h2>What made the shortlist?</h2>
+          <h2>CD44–THBS1 made the shortlist</h2>
           <p>
-            CD44–THBS1 was among five shortlisted pairs with all three evidence
-            scores, high surface feasibility and stable ranks under the tested
-            weights.
+            It was one of five shortlisted pairs with all three evidence scores,
+            high surface feasibility and stable ranks under the tested weights.
           </p>
           <p className="claim-boundary">
-            The ranking prioritizes candidates. Direct binding, vesicle-surface
-            exposure and therapeutic relevance still need experimental testing.
+            Direct binding, vesicle-surface exposure and therapeutic relevance
+            still need experimental testing.
           </p>
           <Link className="text-link" to="#structure">
             Inspect the CD44–THBS1 model and evidence
@@ -174,9 +118,9 @@ export function FluxnovaPage() {
     >
       <ProjectHero project={flux} visual={<FluxVisual />}>
         <p className="detail-lede">
-          Two applications of flux balance analysis explore how biological
-          constraints change what a model can produce. Each uses its own
-          organism, model and comparison conditions.
+          I used flux balance analysis to study carbon allocation in
+          cyanobacteria and proinsulin synthesis in <i>E. coli</i>. The two
+          investigations use separate models and comparison conditions.
         </p>
         <ProjectLinks project={flux} detail />
       </ProjectHero>
@@ -202,7 +146,7 @@ export function FluxnovaPage() {
       >
         <div className="story-intro">
           <p className="project-kind">Cyanobacteria · iRH783</p>
-          <h2>Where can fixed carbon go?</h2>
+          <h2>Glycogen and TAG capacity</h2>
           <p className="study-result">
             <strong>
               {results.tag
@@ -213,13 +157,14 @@ export function FluxnovaPage() {
             higher theoretical TAG capacity
           </p>
           <p>
-            The comparison removes glycogen allocation at 80% matched
-            non-glycogen biomass demand. Both modeled cases include the proposed
-            TAG pathway. The separate GLGC-only control showed no TAG benefit.
+            At 80% matched non-glycogen biomass demand, removing glycogen
+            allocation increased modeled TAG capacity. Both scenarios include
+            the proposed TAG pathway. The separate GLGC-only control showed no
+            TAG benefit.
           </p>
           <p className="claim-boundary">
-            This is modeled capacity. Measured TAG production and downstream
-            biodiesel yield remain unverified.
+            Measured TAG production and downstream biodiesel yield remain
+            unverified.
           </p>
         </div>
         {tagStudy.figure && <ResearchFigure figure={tagStudy.figure} />}
@@ -233,7 +178,7 @@ export function FluxnovaPage() {
           <p className="project-kind">
             <i>E. coli</i> · iHK1487
           </p>
-          <h2>How much capacity is left for proinsulin?</h2>
+          <h2>Growth and proinsulin flux</h2>
           <p>
             With glucose and oxygen uptake limits at 1.2× reference, the model
             predicts more precursor flux at a fixed growth floor of 0.656 h⁻¹

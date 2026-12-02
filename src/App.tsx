@@ -8,6 +8,7 @@ import {
   useNavigationType,
 } from "react-router-dom";
 import {
+  ArrowRight,
   ArrowUpRight,
   BookOpen,
   Braces,
@@ -449,22 +450,29 @@ function ResearchInvitation() {
       tabIndex={-1}
       aria-labelledby="invitation-title"
     >
-      <div className="wrap invitation-inner">
-        <div className="invitation-copy">
-          <h2 id="invitation-title">Beyond the screen</h2>
-          <p>
-            See where I’ve shared my work, which abstracts were accepted, and
-            the scientific meetings I’ve taken part in.
-          </p>
-          <Link className="button button-outline" to="/research">
-            Explore my research journey
-          </Link>
-        </div>
-        <div className="invitation-trace" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
+      <div className="wrap">
+        <Link
+          className="journey-link"
+          to="/research"
+          aria-labelledby="invitation-title invitation-action"
+          aria-describedby="invitation-description"
+        >
+          <div className="invitation-copy">
+            <span className="invitation-kicker">My research journey</span>
+            <h2 id="invitation-title">Where science has taken me.</h2>
+            <p id="invitation-description">
+              Conferences, research presentations and abstract acceptances.
+            </p>
+            <span id="invitation-action" className="journey-action">
+              Explore my journey
+            </span>
+          </div>
+          <ArrowRight
+            className="journey-arrow"
+            strokeWidth={1.4}
+            aria-hidden="true"
+          />
+        </Link>
       </div>
     </section>
   );
