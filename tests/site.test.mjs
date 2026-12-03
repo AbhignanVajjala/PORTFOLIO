@@ -91,16 +91,25 @@ test("the synthetic assay preview aligns by specimen and keeps both unmatched sa
 });
 
 test("homepage artwork and social sharing metadata use local production assets", () => {
-  assert.match(home, /class="helix-binary"[^>]*aria-hidden="true"/);
-  assert.match(home, /<textPath[^>]*>[01 ]+<\/textPath>/);
-  assert.match(home, /class="flagship-art"[^>]*alt="Conceptual artwork/);
-  for (const width of [480, 960]) {
-    const path = "artwork/agent-skills-" + width + ".webp";
-    assert.ok(home.includes("/" + path));
-    assert.equal(
-      readFileSync(new URL("dist/" + path, root)).toString("ascii", 8, 12),
-      "WEBP",
-    );
+  assert.match(home, /class="hero-art"[^>]*alt=""/);
+  assert.match(
+    home,
+    /class="flagship-art"[^>]*alt="Conceptual artwork of a holographic human figure/,
+  );
+  assert.doesNotMatch(home, /helix-binary|agent-skills-960\.webp|art-dna/);
+  assert.match(
+    home,
+    /<h2 class="studies-heading" id="studies-title">Selected research<\/h2>/,
+  );
+  for (const name of ["hero-bioinformatics-dna", "agent-skills-sci-fi"]) {
+    for (const width of [768, 1200, 1672]) {
+      const path = "artwork/" + name + "-" + width + ".webp";
+      assert.ok(home.includes("/" + path));
+      assert.equal(
+        readFileSync(new URL("dist/" + path, root)).toString("ascii", 8, 12),
+        "WEBP",
+      );
+    }
   }
   const image = "https://abhignanvajjala.vercel.app/og-portfolio-v2.png";
   for (const [attribute, field, value] of [
@@ -220,37 +229,82 @@ test("generated findings and figure assets are present before client JavaScript 
   }
 });
 
-test("both FLUXNOVA diagrams prerender their named routes, static arrows, and scoped SVG IDs", () => {
+test("responsive FLUXNOVA diagrams prerender the engineered concept and scope animation to the TAG route", () => {
   const ids = new Set();
   for (const page of [home, read("dist/projects/fluxnova.html")]) {
-    const [diagram] = page.match(
-      /<svg [^>]*class="flux-diagram"[^>]*>[\s\S]*?<\/svg>/,
+    const diagrams = [
+      ...page.matchAll(
+        /<svg [^>]*class="flux-diagram flux-diagram-[^"]+"[^>]*>[\s\S]*?<\/svg>/g,
+      ),
+    ];
+    assert.equal(diagrams.length, 2);
+    assert.doesNotMatch(
+      page,
+      /flux-identifier|Carbon allocation · Schematic|WT \/ reference/,
     );
-    const diagramIds = [...diagram.matchAll(/\sid="([^"]+)"/g)].map(
-      (match) => match[1],
+    const controls = page.match(
+      /<button class="flux-motion"[^>]*aria-controls="([^"]+)"/,
     );
-    for (const id of diagramIds) {
-      assert.ok(!ids.has(id), "duplicate SVG ID " + id);
-      ids.add(id);
+    assert.ok(controls);
+    assert.ok(page.includes('id="' + controls[1] + '"'));
+    for (const [diagram] of diagrams) {
+      const diagramIds = [...diagram.matchAll(/\sid="([^"]+)"/g)].map(
+        (match) => match[1],
+      );
+      for (const id of diagramIds) {
+        assert.ok(!ids.has(id), "duplicate SVG ID " + id);
+        ids.add(id);
+      }
+      for (const [, paint, element] of diagram.matchAll(
+        /url\(#([^)]+)\)|\s(?:aria-labelledby|aria-describedby|href)="#?([^"]+)"/g,
+      )) {
+        assert.ok(diagramIds.includes(paint ?? element));
+      }
+      for (const label of [
+        "Sunlight",
+        "CO₂",
+        "Carbon fixation",
+        "Central carbon",
+        "metabolism",
+        "Glycogen",
+        "Native carbon storage",
+        "Glycerolipids",
+        "Native metabolism",
+        "TAG",
+        "Proposed engineered",
+        "extension",
+      ]) {
+        assert.ok(diagram.includes(">" + label + "</text>"), label);
+      }
+      assert.match(diagram, /motion shows direction only/);
+      const routes = [
+        ...diagram.matchAll(
+          /data-route="([^"]+)" data-kind="([^"]+)"[^>]*>([\s\S]*?)<\/g>/g,
+        ),
+      ];
+      assert.deepEqual(
+        routes.map(([, name, kind]) => [name, kind]),
+        [
+          ["sunlight", "energy"],
+          ["carbon-dioxide", "upstream"],
+          ["fixation", "upstream"],
+          ["glycogen", "native"],
+          ["glycerolipids", "engineered"],
+          ["tag", "proposed"],
+        ],
+      );
+      for (const [, name, kind, layers] of routes) {
+        assert.match(layers, /marker-end=/, name);
+        const animated = kind === "engineered" || kind === "proposed";
+        for (const layer of [
+          "flux-route-glow",
+          "flux-flow-trail",
+          "flux-flow-core",
+        ]) {
+          assert.equal(layers.includes(layer), animated, name + " " + layer);
+        }
+      }
     }
-    for (const [, paint, element] of diagram.matchAll(
-      /url\(#([^)]+)\)|\s(?:aria-labelledby|aria-describedby|href)="#?([^"]+)"/g,
-    )) {
-      assert.ok(diagramIds.includes(paint ?? element));
-    }
-    assert.ok(page.includes('aria-controls="' + diagramIds[0] + '"'));
-    assert.match(diagram, /CO₂|CO&#x2082;/);
-    assert.match(diagram, />Fixed carbon</);
-    assert.match(diagram, />Glycogen</);
-    assert.match(diagram, />TAG</);
-    assert.match(diagram, />Proposed engineered route</);
-    assert.match(diagram, /motion shows direction only/);
-    assert.deepEqual(
-      [...diagram.matchAll(/data-route="([^"]+)"/g)].map((match) => match[1]),
-      ["fixation", "glycogen", "tag"],
-    );
-    assert.equal((diagram.match(/marker-end=/g) ?? []).length, 3);
-    assert.equal((diagram.match(/class="flux-flow-core"/g) ?? []).length, 3);
   }
 });
 
@@ -336,7 +390,7 @@ test("all six biological artwork categories ship locally with evidence boundarie
       assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
     }
   }
-  for (const kind of ["dna", "vesicles", "golgi-er"])
+  for (const kind of ["vesicles", "golgi-er"])
     assert.ok(home.includes("art-" + kind));
   assert.match(
     home,

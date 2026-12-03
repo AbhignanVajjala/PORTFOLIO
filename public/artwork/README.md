@@ -17,8 +17,14 @@ The new assets use dimensional texture, cyan rim light and blue interiors, with 
 
 These are stylized generated biological concepts, not validated anatomical reconstructions. No exact species, protein identity, microscopy technique, experimentally observed structure, or biological result is claimed. Generated artwork is not covered by a borrowed stock-image license; no third-party ownership or exclusive copyright claim is made here. The self-hosted fonts retain their upstream OFL licenses, mirrored in [fonts/licenses](../fonts/licenses/). Actual research figures retain their original provenance, colors, captions and interpretation.
 
-## Agent Skills flagship artwork
+## Earlier Agent Skills concept
 
 Created December 3, 2026 with built-in image generation. The 480px and 960px WebP derivatives use LANCZOS resampling and WebP quality 86. This is conceptual artwork. The synthetic specimen-matching example on the Agent Skills project page retains its separate source link.
 
 > Stylized concept art for a premium computational biology portfolio. Wide landscape 3:2. An intricate three-dimensional open cellular organelle at center, an oblique ovoid cross-section of fine membrane filaments and nested molecular lattices, intensely detailed as a macro scientific visualization. From its lower-left perimeter, sparse molecular fragments transition into orderly fine light pathways that curve around and through the structure, suggesting computational reconstruction. Strong singular focal subject, deep layering, cyan-white edges and restrained electric blue atmosphere. The backdrop must fade to pure black near ALL four edges, no obvious horizon. Artwork should stand alone at small web sizes, crisp materials and restrained bloom. No words, numbers, charts, panels, CPU, brain, robot, symbols, DNA double helix, framing border, or generic busy sci-fi UI. This is imaginative concept art, not a scientific figure.
+
+## Approved homepage artwork
+
+The current homepage uses the two supplied, approved illustrations as the hero DNA environment and the Agent Skills flagship scene. The hero crops toward the DNA at narrow widths. The flagship retains the central holographic figure and surrounding DNA and circuitry. Both are conceptual illustrations. The social card continues to use its existing dedicated asset.
+
+The approved source PNG hashes, WebP filenames, and conversion details are listed under `approvedArtwork` in [provenance.json](provenance.json).

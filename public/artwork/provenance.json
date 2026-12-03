@@ -9,7 +9,10 @@
       "generator": "Built-in image_gen tool",
       "role": "Original illustrative artwork; not research evidence",
       "sourceSha256": "e8d0ecaffc0b3ee3af66079c067d43e5c3b096d0e70bf06998d46da6b76dd53c",
-      "derivatives": ["dna-480.webp", "dna-960.webp"],
+      "derivatives": [
+        "dna-480.webp",
+        "dna-960.webp"
+      ],
       "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
     },
     {
@@ -19,7 +22,10 @@
       "generator": "Built-in image_gen tool",
       "role": "Original illustrative artwork; not research evidence",
       "sourceSha256": "605594cf18f83b1c1edebee6657e5dbdf902687d68f21cf8c4ce79d7a83626bd",
-      "derivatives": ["mitochondrion-320.webp", "mitochondrion-640.webp"],
+      "derivatives": [
+        "mitochondrion-320.webp",
+        "mitochondrion-640.webp"
+      ],
       "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
     },
     {
@@ -29,7 +35,10 @@
       "generator": "Built-in image_gen tool",
       "role": "Original illustrative artwork; not research evidence",
       "sourceSha256": "62063c1be33cd7914ff9b7c0c47c3c352bd8373cb68adba2f2fcf4d897017b12",
-      "derivatives": ["vesicles-320.webp", "vesicles-640.webp"],
+      "derivatives": [
+        "vesicles-320.webp",
+        "vesicles-640.webp"
+      ],
       "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
     },
     {
@@ -39,7 +48,10 @@
       "generator": "Built-in image_gen tool",
       "role": "Original illustrative artwork; not research evidence",
       "sourceSha256": "bb7c07367f815512d4f05837519bb07a68ce2c4fadab479e12ca958a4d136614",
-      "derivatives": ["protein-320.webp", "protein-640.webp"],
+      "derivatives": [
+        "protein-320.webp",
+        "protein-640.webp"
+      ],
       "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
     },
     {
@@ -49,7 +61,10 @@
       "generator": "Built-in image_gen tool",
       "role": "Original illustrative artwork; not research evidence",
       "sourceSha256": "e96d01aac536e8a9755de745ef038f14fff7840a7ef2d4697d7c315fe88f905d",
-      "derivatives": ["golgi-er-320.webp", "golgi-er-640.webp"],
+      "derivatives": [
+        "golgi-er-320.webp",
+        "golgi-er-640.webp"
+      ],
       "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
     },
     {
@@ -59,8 +74,37 @@
       "generator": "Built-in image_gen tool",
       "role": "Original illustrative artwork; not research evidence",
       "sourceSha256": "334d5723ef40378c0b26170028321e9787366856ce8f5877c8a76c6cf750c6e8",
-      "derivatives": ["nuclei-320.webp", "nuclei-640.webp"],
+      "derivatives": [
+        "nuclei-320.webp",
+        "nuclei-640.webp"
+      ],
       "optimization": "Resized from generated PNG to WebP with Pillow LANCZOS and quality 88; no content edits or source-reference crops."
+    }
+  ],
+  "approvedArtwork": [
+    {
+      "name": "hero-bioinformatics-dna",
+      "sourceFile": "codex-clipboard-2e207325-5c27-4582-a9a2-7477d4d67c3e.png",
+      "sourceSha256": "8fadb597ea38467370e9e1cb52b0bf013179d94ea8a17676f738117c71f5c331",
+      "role": "User-approved conceptual AI-generated illustration",
+      "derivatives": [
+        "hero-bioinformatics-dna-768.webp",
+        "hero-bioinformatics-dna-1200.webp",
+        "hero-bioinformatics-dna-1672.webp"
+      ],
+      "optimization": "WebP quality 88 with LANCZOS resizing. Responsive crop and blending are applied in CSS."
+    },
+    {
+      "name": "agent-skills-sci-fi",
+      "sourceFile": "codex-clipboard-47b368b3-603d-46ad-b514-7e94871fd1af.png",
+      "sourceSha256": "8765172dfe91c1a0b81256835f0a5f63c1aec66287f3e4b75cabf733c9a5ca30",
+      "role": "User-approved conceptual AI-generated illustration",
+      "derivatives": [
+        "agent-skills-sci-fi-768.webp",
+        "agent-skills-sci-fi-1200.webp",
+        "agent-skills-sci-fi-1672.webp"
+      ],
+      "optimization": "WebP quality 88 with LANCZOS resizing. Responsive crop and blending are applied in CSS."
     }
   ]
 }

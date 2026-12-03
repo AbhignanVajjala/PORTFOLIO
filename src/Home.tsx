@@ -33,6 +33,7 @@ function Introduction() {
       tabIndex={-1}
       aria-labelledby="cover-name"
     >
+      <HelixScene />
       <div className="wrap cover-spread">
         <div className="cover-nameplate">
           <p className="folio-label">
@@ -42,7 +43,6 @@ function Introduction() {
             Abhignan <span>Vajjala</span>
           </h1>
         </div>
-        <HelixScene />
         <div className="cover-intro">
           <p>
             I study how proteins interact and how microbes use carbon. I also
@@ -103,14 +103,14 @@ function Flagship() {
           <Reveal>
             <img
               className="flagship-art"
-              src="/artwork/agent-skills-960.webp"
-              srcSet="/artwork/agent-skills-480.webp 480w, /artwork/agent-skills-960.webp 960w"
-              sizes="(max-width: 650px) 92vw, (max-width: 1024px) 51vw, 660px"
-              width={960}
-              height={640}
+              src="/artwork/agent-skills-sci-fi-1200.webp"
+              srcSet="/artwork/agent-skills-sci-fi-768.webp 768w, /artwork/agent-skills-sci-fi-1200.webp 1200w, /artwork/agent-skills-sci-fi-1672.webp 1672w"
+              sizes="(max-width: 650px) 96vw, (max-width: 1440px) 57vw, 880px"
+              width={1672}
+              height={941}
               loading="lazy"
               decoding="async"
-              alt="Conceptual artwork of a luminous cellular structure surrounded by computational pathways"
+              alt="Conceptual artwork of a holographic human figure surrounded by DNA, cells, and circuitry"
             />
           </Reveal>
         </div>
@@ -145,7 +145,7 @@ function SelectedResearch() {
       tabIndex={-1}
       aria-labelledby="studies-title"
     >
-      <h2 className="folio-label" id="studies-title">
+      <h2 className="studies-heading" id="studies-title">
         Selected research
       </h2>
       <article className="exo-spread">
