@@ -66,7 +66,7 @@ export type Conference = {
   url?: string;
   linkLabel?: string;
   featured: boolean;
-  homepageHighlight?: string;
+  homepageHighlight?: { order: number; description: string };
   presentationType?: "Poster";
 };
 
@@ -329,6 +329,10 @@ export const conferences: Conference[] = [
   {
     date: "Sep 12, 2026",
     startDate: "2026-09-12",
+    homepageHighlight: {
+      order: 2,
+      description: "Shared computational cancer research with Team PHOENIX.",
+    },
     featured: true,
     title: "National Level Ideathon 5.0 Life Sciences × AI",
     venue: "CBIT · Hyderabad, India",
@@ -363,7 +367,6 @@ export const conferences: Conference[] = [
   {
     date: "Oct 17, 2026",
     startDate: "2026-10-17",
-    homepageHighlight: "Flux balance analysis with Team PHOENIX",
     featured: true,
     title: "Future Forge Innovation Ideathon 5.0",
     venue: "Organized by ACIC–CBIT · CBIT, Hyderabad, India",
@@ -385,6 +388,11 @@ export const conferences: Conference[] = [
   {
     date: "Nov 13–14, 2026",
     startDate: "2026-11-13",
+    homepageHighlight: {
+      order: 1,
+      description:
+        "Presented the research concept that later became EXO-TARGET as the sole member of Team PHOENIX.",
+    },
     featured: true,
     title: "AIU ANVESHAN 2026 — South Zone Student Research Convention",
     venue:
@@ -400,7 +408,6 @@ export const conferences: Conference[] = [
   {
     date: "Nov 26–27, 2026",
     startDate: "2026-11-26",
-    homepageHighlight: "Netherlands Society for Extracellular Vesicles",
     featured: true,
     presentationType: "Poster",
     title:

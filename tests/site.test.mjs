@@ -6,6 +6,9 @@ const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 const home = read("dist/index.html").replace(/<!--[\s\S]*?-->/g, "");
 const journey = read("dist/research.html").replace(/<!--[\s\S]*?-->/g, "");
+const agentPage = read(
+  "dist/projects/bioinformatics-agent-skills.html",
+).replace(/<!--[\s\S]*?-->/g, "");
 const routes = ["exo-target", "fluxnova", "bioinformatics-agent-skills"];
 
 test("the homepage leads from the flagship to two investigations and two selected meetings", () => {
@@ -24,18 +27,28 @@ test("the homepage leads from the flagship to two investigations and two selecte
   for (const slug of routes)
     assert.ok(home.includes('href="/projects/' + slug + '"'));
   const highlights = home.split('id="research"')[1].split("</section>")[0];
-  assert.match(highlights, /href="\/research"/);
+  assert.match(highlights, /<a class="journey-action"[^>]*href="\/research"/);
+  assert.match(highlights, /Explore my research journey/);
   assert.deepEqual(
     [...highlights.matchAll(/<time dateTime="([^"]+)"/g)].map(
       (match) => match[1],
     ),
-    ["2026-10-17", "2026-11-26"],
+    ["2026-11-13", "2026-09-12"],
   );
   assert.match(
     highlights,
-    /Future Forge Innovation Ideathon 5.0<\/h3><p[^>]*>Presented</,
+    /AIU ANVESHAN 2026 — South Zone Student Research Convention/,
   );
-  assert.match(highlights, /NLSEV 2026<\/h3><p[^>]*>Poster abstract accepted</);
+  assert.match(highlights, /National Level Ideathon 5.0 Life Sciences × AI/);
+  assert.equal(
+    (highlights.match(/<span>Participated<\/span>/g) ?? []).length,
+    2,
+  );
+  assert.match(highlights, /research concept that later became EXO-TARGET/);
+  assert.doesNotMatch(
+    highlights,
+    /href="\/projects\/exo-target|Future Forge|NLSEV|VESICON/,
+  );
   assert.doesNotMatch(home, /class="timeline-item/);
   assert.match(home, /href="\/projects\/exo-target#structure"/);
   assert.match(
@@ -45,7 +58,9 @@ test("the homepage leads from the flagship to two investigations and two selecte
 });
 
 test("the synthetic assay preview aligns by specimen and keeps both unmatched samples separate", () => {
-  const plate = home
+  assert.doesNotMatch(home, /class="assay-plate"/);
+  assert.match(agentPage, /<details[^>]*id="multiomics-example"><summary>/);
+  const plate = agentPage
     .split('<figure class="assay-plate">')[1]
     .split("</figure>")[0];
   assert.match(plate, /Synthetic example/);
@@ -73,6 +88,38 @@ test("the synthetic assay preview aligns by specimen and keeps both unmatched sa
     plate,
     /2974ffa23e2fc116d4fffd1cfe4c6cbfdc5c7e81\/examples\/multiomics/,
   );
+});
+
+test("homepage artwork and social sharing metadata use local production assets", () => {
+  assert.match(home, /class="helix-binary"[^>]*aria-hidden="true"/);
+  assert.match(home, /<textPath[^>]*>[01 ]+<\/textPath>/);
+  assert.match(home, /class="flagship-art"[^>]*alt="Conceptual artwork/);
+  for (const width of [480, 960]) {
+    const path = "artwork/agent-skills-" + width + ".webp";
+    assert.ok(home.includes("/" + path));
+    assert.equal(
+      readFileSync(new URL("dist/" + path, root)).toString("ascii", 8, 12),
+      "WEBP",
+    );
+  }
+  const image = "https://abhignanvajjala.vercel.app/og-portfolio-v2.png";
+  for (const [attribute, field, value] of [
+    ["property", "og:image", image],
+    ["property", "og:image:width", "1200"],
+    ["property", "og:image:height", "630"],
+    ["property", "og:image:type", "image/png"],
+    ["name", "twitter:image", image],
+    ["name", "twitter:card", "summary_large_image"],
+  ]) {
+    const tags = home.match(
+      new RegExp("<meta " + attribute + '="' + field + '"[^>]+>', "g"),
+    );
+    assert.equal(tags?.length, 1, field);
+    assert.ok(tags[0].includes('content="' + value + '"'), field);
+  }
+  const png = readFileSync(new URL("dist/og-portfolio-v2.png", root));
+  assert.equal(png.toString("ascii", 1, 4), "PNG");
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
 });
 
 test("all seven academic milestones prerender on the indexable research route in event order", () => {

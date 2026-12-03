@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, FileCode2, MessageSquare } from "lucide-react";
 import { projects } from "./data";
+import { AssayExample } from "./AssayExample";
 import {
   externalProps,
   NextProject,
@@ -292,6 +293,13 @@ export function AgentSkillsPage() {
           design.
         </p>
         <BatchExample />
+        <details className="disclosure batch-example" id="multiomics-example">
+          <summary>
+            Explore a multi-omics example{" "}
+            <ChevronDown size={20} aria-hidden="true" />
+          </summary>
+          <AssayExample />
+        </details>
       </section>
       <SkillCatalog />
       <section

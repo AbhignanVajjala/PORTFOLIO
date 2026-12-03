@@ -126,7 +126,7 @@ export function AssayExample() {
   return (
     <figure className="assay-plate">
       <figcaption>
-        <span className="folio-label">
+        <span className="assay-label">
           Multi-omics skill · Synthetic example
         </span>
         <strong>Match the specimens first.</strong>
@@ -184,7 +184,7 @@ export function AssayExample() {
             ))}
           </dl>
         </details>
-        <a className="folio-link" href={source} {...externalProps}>
+        <a className="text-link" href={source} {...externalProps}>
           Source example <ArrowUpRight aria-hidden="true" />
         </a>
       </div>

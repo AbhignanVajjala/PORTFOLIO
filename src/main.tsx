@@ -11,6 +11,7 @@ import App from "./App";
 import "./style.css";
 import "./phase-one.css";
 import "./home.css";
+import "./assay.css";
 
 const root = document.getElementById("root")!;
 const app = (

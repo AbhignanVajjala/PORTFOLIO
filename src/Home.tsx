@@ -10,7 +10,6 @@ import { Link } from "react-router-dom";
 import { BiologicalArtwork } from "./BiologicalArtwork";
 import { FluxVisual } from "./FluxVisual";
 import { HelixScene } from "./HelixScene";
-import { AssayExample } from "./AssayExample";
 import { Reveal } from "./Visuals";
 import {
   conferences,
@@ -102,7 +101,17 @@ function Flagship() {
             </div>
           </div>
           <Reveal>
-            <AssayExample />
+            <img
+              className="flagship-art"
+              src="/artwork/agent-skills-960.webp"
+              srcSet="/artwork/agent-skills-480.webp 480w, /artwork/agent-skills-960.webp 960w"
+              sizes="(max-width: 650px) 92vw, (max-width: 1024px) 51vw, 660px"
+              width={960}
+              height={640}
+              loading="lazy"
+              decoding="async"
+              alt="Conceptual artwork of a luminous cellular structure surrounded by computational pathways"
+            />
           </Reveal>
         </div>
       </div>
@@ -196,6 +205,12 @@ function SelectedResearch() {
 }
 
 function Accomplishments() {
+  const highlights = conferences
+    .flatMap((event) =>
+      event.homepageHighlight ? [{ event, ...event.homepageHighlight }] : [],
+    )
+    .sort((a, b) => a.order - b.order);
+
   return (
     <section
       className="home-meetings"
@@ -204,26 +219,38 @@ function Accomplishments() {
       aria-labelledby="meeting-title"
     >
       <div className="wrap meeting-spread">
-        <h2 id="meeting-title">At scientific meetings</h2>
-        <ul>
-          {conferences
-            .filter((event) => event.homepageHighlight)
-            .map((event) => (
-              <li key={event.startDate}>
+        <div className="meeting-intro">
+          <h2 id="meeting-title">Research beyond the screen.</h2>
+          <p>Where I’ve shared my work and taken part in science.</p>
+        </div>
+        <ul className="meeting-events">
+          {highlights.map(({ event, description }) => (
+            <li key={event.startDate}>
+              <div className="meeting-meta">
                 <time dateTime={event.startDate}>{event.date}</time>
-                <h3>{event.title.split(" · ")[0]}</h3>
-                <p className="meeting-result">
-                  {event.presentationType &&
-                  event.status === "Abstract Accepted"
-                    ? event.presentationType + " abstract accepted"
-                    : event.status}
-                </p>
-                <p className="meeting-context">{event.homepageHighlight}</p>
-              </li>
-            ))}
+                <span>{event.status}</span>
+              </div>
+              <h3>{event.title}</h3>
+              <p className="meeting-venue">{event.venue}</p>
+              <p>{description}</p>
+            </li>
+          ))}
         </ul>
-        <Link className="folio-link" to="/research">
-          Full research journey <ArrowRight aria-hidden="true" />
+        <Link
+          className="journey-action"
+          to="/research"
+          aria-labelledby="journey-action-title"
+          aria-describedby="journey-action-description"
+        >
+          <span>
+            <strong id="journey-action-title">
+              Explore my research journey
+            </strong>
+            <span id="journey-action-description">
+              Conferences, presentations and accepted abstracts
+            </span>
+          </span>
+          <ArrowRight aria-hidden="true" />
         </Link>
       </div>
     </section>

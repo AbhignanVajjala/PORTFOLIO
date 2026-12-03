@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { BiologicalArtwork } from "./BiologicalArtwork";
 
 // Recovered from a640c1b: reversing scroll reverses the original phase mapping.
@@ -8,6 +8,7 @@ export function phaseForScroll(scrollY: number): number {
 
 export function HelixScene() {
   const scene = useRef<HTMLDivElement>(null);
+  const stream = useId();
   useEffect(() => {
     const element = scene.current;
     if (!element) return;
@@ -69,7 +70,36 @@ export function HelixScene() {
   }, []);
   return (
     <div className="hero-scene" ref={scene}>
-      <BiologicalArtwork kind="dna" priority />
+      <figure className="helix-composition">
+        <BiologicalArtwork kind="dna" priority />
+        <svg
+          className="helix-binary"
+          viewBox="0 0 100 100"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <path
+              id={stream + "-near"}
+              d="M8 78 C17 72 11 59 22 50 S37 50 42 35 S56 22 66 15"
+            />
+            <path
+              id={stream + "-far"}
+              d="M27 92 C38 80 54 86 62 69 S63 53 76 46 S91 34 94 22"
+            />
+          </defs>
+          <text>
+            <textPath href={"#" + stream + "-near"} startOffset="14%">
+              0 1 0 0 1 1 0 1 0 1 1 0 0 1
+            </textPath>
+          </text>
+          <text className="helix-binary-far">
+            <textPath href={"#" + stream + "-far"} startOffset="8%">
+              1 0 1 1 0 0 1 0 0 1 0 1 1 0
+            </textPath>
+          </text>
+        </svg>
+      </figure>
     </div>
   );
 }
