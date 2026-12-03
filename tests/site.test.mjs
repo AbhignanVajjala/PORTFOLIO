@@ -8,30 +8,71 @@ const home = read("dist/index.html").replace(/<!--[\s\S]*?-->/g, "");
 const journey = read("dist/research.html").replace(/<!--[\s\S]*?-->/g, "");
 const routes = ["exo-target", "fluxnova", "bioinformatics-agent-skills"];
 
-test("the flagship follows the hero and the homepage invites visitors to the separate timeline", () => {
+test("the homepage leads from the flagship to two investigations and two selected meetings", () => {
+  const sections = [...home.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(
+    (match) => match[1],
+  );
+  assert.deepEqual(sections, [
+    "home",
+    "agent-skills",
+    "selected-research",
+    "research",
+    "about",
+    "contact",
+  ]);
+  assert.match(home, /href="\/#agent-skills"/);
+  for (const slug of routes)
+    assert.ok(home.includes('href="/projects/' + slug + '"'));
+  const highlights = home.split('id="research"')[1].split("</section>")[0];
+  assert.match(highlights, /href="\/research"/);
+  assert.deepEqual(
+    [...highlights.matchAll(/<time dateTime="([^"]+)"/g)].map(
+      (match) => match[1],
+    ),
+    ["2026-10-17", "2026-11-26"],
+  );
+  assert.match(
+    highlights,
+    /Future Forge Innovation Ideathon 5.0<\/h3><p[^>]*>Presented</,
+  );
+  assert.match(highlights, /NLSEV 2026<\/h3><p[^>]*>Poster abstract accepted</);
+  assert.doesNotMatch(home, /class="timeline-item/);
+  assert.match(home, /href="\/projects\/exo-target#structure"/);
   assert.match(
     home,
-    /<\/section><div id="projects"[^>]*><section class="flagship-section" id="agent-skills"/,
+    /Direct binding and exposure on a vesicle still need experimental testing/,
   );
-  assert.ok(
-    home.indexOf('id="agent-skills"') < home.indexOf('id="selected-research"'),
+});
+
+test("the synthetic assay preview aligns by specimen and keeps both unmatched samples separate", () => {
+  const plate = home
+    .split('<figure class="assay-plate">')[1]
+    .split("</figure>")[0];
+  assert.match(plate, /Synthetic example/);
+  assert.match(plate, /Log₂ intensity/);
+  const ids = [...plate.matchAll(/data-specimen="([^"]+)"/g)].map(
+    (match) => match[1],
   );
-  assert.match(home, /id="research"[^>]*aria-labelledby="invitation-title"/);
-  const invitation = home.match(
-    /<a class="journey-link"[^>]*>[\s\S]*?<\/a>/,
-  )?.[0];
-  assert.ok(invitation);
-  assert.match(invitation, /href="\/research"/);
+  assert.deepEqual(ids, [
+    "specimen_0",
+    "specimen_1",
+    "specimen_2",
+    "specimen_3",
+    "specimen_4",
+    "specimen_5",
+    "specimen_6",
+    "specimen_7",
+    "specimen_extra",
+  ]);
+  assert.equal((plate.match(/class="specimen-join"/g) ?? []).length, 7);
+  assert.equal((plate.match(/class="assay-bands empty"/g) ?? []).length, 2);
+  assert.equal((plate.match(/color-mix\(in srgb/g) ?? []).length, 64);
+  assert.match(plate, /transcript_7 → specimen_7/);
+  assert.match(plate, /protein_7 → specimen_extra/);
   assert.match(
-    invitation,
-    /aria-labelledby="invitation-title invitation-action"/,
+    plate,
+    /2974ffa23e2fc116d4fffd1cfe4c6cbfdc5c7e81\/examples\/multiomics/,
   );
-  assert.match(invitation, /Where science has taken me\./);
-  assert.match(invitation, /Explore my journey/);
-  assert.doesNotMatch(invitation, /<button|<a[^>]*>[\s\S]*<a\b/);
-  assert.ok(!home.includes("invitation-trace"));
-  assert.doesNotMatch(home, /class="timeline-item|<time[^>]+dateTime=/);
-  assert.match(home, /<details id="toolkit" class="disclosure capabilities">/);
 });
 
 test("all seven academic milestones prerender on the indexable research route in event order", () => {
@@ -180,7 +221,7 @@ test("ANVESHAN retains its event information without linking the later project",
 
 test("Agent Skills shows an illustrative request and keeps the synthetic fixture optional", () => {
   const agent = read("dist/projects/bioinformatics-agent-skills.html");
-  assert.match(home, /class="skill-in-use skill-teaser"/);
+  assert.ok(home.includes('href="/projects/bioinformatics-agent-skills"'));
   assert.match(agent, /<figcaption>Illustrative example<\/figcaption>/);
   assert.match(agent, /What the instructions ask the agent to check/);
   assert.match(agent, /I built an open-source library of skills/);
@@ -206,44 +247,27 @@ test("Agent Skills shows an illustrative request and keeps the synthetic fixture
   assert.match(agent, /98a9456132fb474996f4c5d566065925ed79551b\/evals\//);
 });
 
-test("the toolkit renders a visual and the original evidence link for each category", () => {
-  const rows = [
-    ...home.matchAll(
-      /<div class="toolkit-row">([\s\S]*?)(?=<div class="toolkit-row">|<div class="rosalind-practice">)/g,
-    ),
-  ].map((match) => match[1]);
-  const expected = [
-    [
-      "Scientific Python",
-      "/scoring/final_interpretation.py",
-      "toolkit-schematic",
-    ],
-    ["Metabolic models", "/docs/DATA_PROVENANCE.md", "art-mitochondrion"],
-    ["Structural Bioinformatics", "/scoring/build_bs.py", "art-protein"],
-    [
-      "Workflow validation",
-      "/src/bioskills/validators.py",
-      "toolkit-schematic",
-    ],
-    [
-      "Research interfaces",
-      "/src/components/EcoliLab.tsx",
-      "toolkit-schematic",
-    ],
+test("five visible methods lead to their pinned evidence sources", () => {
+  const methods = home.split('id="toolkit"')[1].split("</section>")[0];
+  assert.doesNotMatch(methods, /<details/);
+  const evidence = [
+    ["Scientific Python", "/scoring/final_interpretation.py"],
+    ["Metabolic models", "/docs/DATA_PROVENANCE.md"],
+    ["Structural Bioinformatics", "/scoring/build_bs.py"],
+    ["Workflow validation", "/src/bioskills/validators.py"],
+    ["Research interfaces", "/src/components/EcoliLab.tsx"],
   ];
-  assert.equal(rows.length, expected.length);
-  for (const [index, [category, evidencePath, visual]] of expected.entries()) {
-    assert.ok(rows[index].includes(`<h3>${category}</h3>`));
-    assert.ok(rows[index].includes(`${evidencePath}"`));
-    assert.equal(
-      (rows[index].match(/class="toolkit-visual"/g) ?? []).length,
-      1,
-    );
-    assert.ok(rows[index].includes(visual));
-  }
-  assert.ok(
-    rows[1].includes("Original solver runs remain incompletely reproducible."),
-  );
+  const links = [
+    ...methods.matchAll(
+      /<li><a[^>]*href="([^"]+)"[^>]*><strong>([^<]+)<\/strong>/g,
+    ),
+  ];
+  assert.equal(links.length, evidence.length);
+  evidence.forEach(([name, path], index) => {
+    assert.equal(links[index][2], name);
+    assert.ok(links[index][1].endsWith(path));
+    assert.match(links[index][1], /\/blob\/[a-f0-9]{40}\//);
+  });
 });
 
 test("all six biological artwork categories ship locally with evidence boundaries", () => {
@@ -264,11 +288,12 @@ test("all six biological artwork categories ship locally with evidence boundarie
       assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
       assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
     }
-    assert.ok((kind === "protein" ? exo : home).includes(`art-${kind}`));
   }
+  for (const kind of ["dna", "vesicles", "golgi-er"])
+    assert.ok(home.includes("art-" + kind));
   assert.match(
     home,
-    /alt="Illustrative mitochondrion with internal cristae; general cellular metabolism, not bacterial anatomy"/,
+    /alt="Illustrative extracellular vesicles with textured membranes; not observed research specimens"/,
   );
   assert.match(exo, /alt="Illustrative folded protein ribbon/);
   assert.doesNotMatch(

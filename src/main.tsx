@@ -10,6 +10,7 @@ import "@fontsource-variable/manrope/index.css";
 import App from "./App";
 import "./style.css";
 import "./phase-one.css";
+import "./home.css";
 
 const root = document.getElementById("root")!;
 const app = (

@@ -66,6 +66,7 @@ export type Conference = {
   url?: string;
   linkLabel?: string;
   featured: boolean;
+  homepageHighlight?: string;
   presentationType?: "Poster";
 };
 
@@ -100,9 +101,6 @@ export const rankFigure: ResearchFigure = {
 
 export const person = {
   name: "Abhignan Vajjala",
-  descriptor: "B.Tech Biotechnology undergraduate at VNR VJIET, Hyderabad",
-  intro:
-    "I model protein interactions and metabolic systems, and build software to explore the results.",
   institute: "VNR Vignana Jyothi Institute of Engineering and Technology",
   email: "abhignanvajjala.2008@gmail.com",
   github: "https://github.com/AbhignanVajjala",
@@ -148,7 +146,7 @@ export const projects: Record<ProjectId, Project> = {
     implementation:
       "The TNBC-PROJECT repository contains EXO-TARGET and its EXO-RANK evidence-integration workflow. Python scripts generate scores and compare weight schemes. A FastAPI backend serves stored tables and predicted structures to a React frontend with a molecular viewer.",
     contribution:
-      "I developed EXO-TARGET around the receptor–exosomal protein prioritization question and presented the work at AIU ANVESHAN as the sole member of Team PHOENIX. The public repository records the scoring workflow and research interface for this computational investigation.",
+      "I presented the earlier research concept at AIU ANVESHAN as the sole member of Team PHOENIX. I subsequently developed that concept into EXO-TARGET. The public repository records the scoring workflow and research interface for this computational investigation.",
     context:
       "The panel contains 20 receptors and ten candidates per receptor, drawn from 21 distinct proteins. Five candidates per receptor were selected for extracellular, adhesion or EV-related plausibility, and five serve as background controls. ExoCarta helped seed selection. Receptor accessibility and localization informed manual selection, whose exact per-pair literature trail remains incomplete.",
     evidence: {
@@ -365,6 +363,7 @@ export const conferences: Conference[] = [
   {
     date: "Oct 17, 2026",
     startDate: "2026-10-17",
+    homepageHighlight: "Flux balance analysis with Team PHOENIX",
     featured: true,
     title: "Future Forge Innovation Ideathon 5.0",
     venue: "Organized by ACIC–CBIT · CBIT, Hyderabad, India",
@@ -401,6 +400,7 @@ export const conferences: Conference[] = [
   {
     date: "Nov 26–27, 2026",
     startDate: "2026-11-26",
+    homepageHighlight: "Netherlands Society for Extracellular Vesicles",
     featured: true,
     presentationType: "Poster",
     title:
@@ -414,53 +414,30 @@ export const conferences: Conference[] = [
   },
 ];
 
-export const interests = [
-  "Computational Cancer Biology",
-  "Structural Bioinformatics",
-  "Systems Biology",
-  "Genome-Scale Metabolic Modeling",
-  "Scientific Software and Bioinformatics",
-];
-
 export const toolkit = [
   {
     category: "Scientific Python",
-    visual: "matrix",
-    items:
-      "Python, pandas and NumPy for evidence integration, table checks and numerical workflows.",
-    evidence: "Scoring scripts",
+    evidence: "Inspect protein-pair rankings",
     url: `${tnbcSource}/scoring/final_interpretation.py`,
   },
   {
     category: "Metabolic models",
-    visual: "mitochondrion",
-    items:
-      "FBA and constraint-based scenario interpretation in iRH783 and iHK1487. Original solver runs remain incompletely reproducible.",
-    evidence: "Source and scope",
+    evidence: "Trace the model outputs",
     url: `${fluxSource}/docs/DATA_PROVENANCE.md`,
   },
   {
     category: "Structural Bioinformatics",
-    visual: "protein",
-    items:
-      "AlphaFold confidence, PRODIGY energetics, STRING evidence and UniProt-based surface-feasibility assessment.",
-    evidence: "Feasibility workflow",
+    evidence: "Assess surface feasibility",
     url: `${tnbcSource}/scoring/build_bs.py`,
   },
   {
     category: "Workflow validation",
-    visual: "validation",
-    items:
-      "Count-scale, sample-identity, design-rank and replication checks in Python. RNA-seq and multi-omics examples use synthetic data.",
-    evidence: "Executable validators",
+    evidence: "Check sample IDs and study design",
     url: `${skillsSource}/src/bioskills/validators.py`,
   },
   {
     category: "Research interfaces",
-    visual: "interface",
-    items:
-      "React, TypeScript, Git/GitHub and scientific visualization for inspecting model outputs and communicating their limits.",
-    evidence: "Interactive implementation",
+    evidence: "Inspect the E. coli model interface",
     url: `${fluxSource}/src/components/EcoliLab.tsx`,
   },
 ] as const;

@@ -10,7 +10,6 @@ import {
 } from "./ProjectPresentation";
 
 const project = projects["bioinformatics-agent-skills"];
-const route = "/projects/" + project.id;
 const current = project.sourceUrl + "/blob/main/";
 const release = project.sourceUrl + "/releases/tag/v0.3.1";
 const fixture =
@@ -61,82 +60,38 @@ const skills = [
   },
 ] as const;
 
-function SkillInUse({ teaser = false }: { teaser?: boolean }) {
+function SkillInUse() {
   return (
-    <figure className={"skill-in-use" + (teaser ? " skill-teaser" : "")}>
+    <figure className="skill-in-use">
       <figcaption>Illustrative example</figcaption>
       <div className="skill-request">
         <span>
           <MessageSquare size={15} aria-hidden="true" /> Researcher
         </span>
         <p>
-          {teaser
-            ? "Can you help me compare treated and untreated samples?"
-            : "I have RNA-seq counts and a sample sheet. Can you help me compare treated and untreated samples?"}
+          I have RNA-seq counts and a sample sheet. Can you help me compare
+          treated and untreated samples?
         </p>
       </div>
       <div className="skill-document">
         <div className="skill-document-heading">
           <FileCode2 size={21} aria-hidden="true" />
           <div>
-            <span>{teaser ? "Relevant skill" : "Selected skill"}</span>
+            <span>Selected skill</span>
             <strong>Bulk RNA-seq</strong>
           </div>
           <code>SKILL.md</code>
         </div>
-        {teaser ? (
-          <p>Start by checking the counts and the sample sheet.</p>
-        ) : (
-          <>
-            <p>What the instructions ask the agent to check</p>
-            <ul>
-              <li>Are the inputs raw gene counts?</li>
-              <li>Do sample IDs match across files?</li>
-              <li>Are the biological replicates independent?</li>
-              <li>Can treatment and batch effects be separated?</li>
-            </ul>
-          </>
-        )}
+
+        <p>What the instructions ask the agent to check</p>
+        <ul>
+          <li>Are the inputs raw gene counts?</li>
+          <li>Do sample IDs match across files?</li>
+          <li>Are the biological replicates independent?</li>
+          <li>Can treatment and batch effects be separated?</li>
+        </ul>
       </div>
     </figure>
-  );
-}
-
-export function FlagshipShowcase() {
-  return (
-    <section
-      className="flagship-section"
-      id="agent-skills"
-      tabIndex={-1}
-      aria-labelledby="flagship-title"
-    >
-      <div className="wrap showcase-layout">
-        <div className="showcase-copy">
-          <p className="project-kind">Open-source research software</p>
-          <h2 id="flagship-title">
-            Bioinformatics
-            <br className="flagship-break" /> Agent Skills
-          </h2>
-          <p>
-            I built a library of bioinformatics instructions for AI coding
-            agents. An optional toolkit can check your data.
-          </p>
-          <div className="project-actions">
-            <Link className="button button-primary" to={route}>
-              Discover how it works
-            </Link>
-            <a
-              className="text-link"
-              href={project.sourceUrl}
-              {...externalProps}
-            >
-              View on GitHub
-            </a>
-          </div>
-        </div>
-        <SkillInUse teaser />
-      </div>
-    </section>
   );
 }
 

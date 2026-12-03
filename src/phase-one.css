@@ -1,13 +1,3 @@
-/* Project and journey compositions share the portfolio’s visual tokens. */
-.flagship-section {
-  padding-block: clamp(36px, 5.6vw, 82px);
-  background: radial-gradient(
-    ellipse at 76% 54%,
-    rgb(0 123 255 / 14%),
-    transparent 64%
-  );
-}
-.showcase-layout,
 .question-layout,
 .findings-layout,
 .study-layout {
@@ -16,9 +6,7 @@
   align-items: center;
   gap: clamp(26px, 6vw, 88px);
 }
-.showcase-copy h2,
 .story-section h2,
-.invitation-copy h2,
 .journey-header h1 {
   margin: 0;
   font: 650 clamp(2rem, 4.2vw, 3.75rem)/1.08 var(--font-display);
@@ -26,12 +14,7 @@
   color: var(--neon-white-core);
   text-shadow: var(--white-neon-heading);
 }
-.showcase-copy h2 {
-  font-size: clamp(2.45rem, 5.2vw, 4.8rem);
-}
-.showcase-copy p,
 .story-intro p,
-.invitation-copy p,
 .journey-header p {
   color: var(--text-secondary);
   font-size: 1rem;
@@ -39,15 +22,10 @@
   max-width: 56ch;
   margin-block: 14px 0;
 }
-.showcase-copy .project-kind,
 .project-kind {
   color: var(--accent-highlight);
   font: 500 0.82rem/1.55 var(--font-label);
   margin: 0 0 12px;
-}
-
-.showcase-copy .project-actions {
-  margin-block-start: 22px;
 }
 
 .candidate-interface {
@@ -144,16 +122,6 @@
 .skill-document li::marker {
   color: var(--accent-highlight);
 }
-.preview-question {
-  margin: 0 0 8px;
-  color: var(--text-primary);
-  font-size: clamp(1.02rem, 1.7vw, 1.25rem);
-  line-height: 1.4;
-}
-.capabilities {
-  clear: both;
-  margin-block-start: 24px;
-}
 .disclosure {
   border-block: 1px solid var(--border-subtle);
 }
@@ -185,67 +153,6 @@
 }
 .disclosure[open] > summary > svg {
   transform: rotate(180deg);
-}
-.capabilities-content .toolkit-row p,
-.capabilities-content .rosalind-practice p {
-  font-size: 0.94rem;
-  line-height: 1.56;
-  margin: 0;
-}
-.capabilities-content .toolkit-row {
-  gap: 14px;
-}
-.capabilities-content {
-  padding: 10px 0 18px;
-}
-
-.research-invitation {
-  padding-block: clamp(26px, 5vw, 62px);
-}
-.journey-link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(10px, 4vw, 60px);
-  padding: clamp(15px, 3.2vw, 42px);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  background:
-    radial-gradient(ellipse at 92% 50%, rgb(0 136 255 / 16%), transparent 65%),
-    var(--bg-secondary);
-}
-.journey-link:is(:hover, :focus-visible) {
-  border-color: var(--accent);
-}
-.journey-link:hover .journey-action {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.invitation-kicker {
-  display: block;
-  margin-block-end: 7px;
-  color: var(--text-secondary);
-  font: 500 0.8rem/1.5 var(--font-label);
-}
-.invitation-copy h2 {
-  font-size: clamp(1.55rem, 3.25vw, 3rem);
-  text-wrap: balance;
-}
-.invitation-copy p {
-  margin-block: 8px 0;
-}
-.journey-action {
-  display: inline-block;
-  margin-block-start: 10px;
-  color: var(--accent);
-  font-weight: 600;
-  text-shadow: var(--neon-text-soft);
-}
-.journey-arrow {
-  width: clamp(29px, 8vw, 92px);
-  height: auto;
-  color: var(--neon-core);
-  filter: var(--neon-stroke);
 }
 .journey-header {
   margin-bottom: clamp(34px, 5vw, 70px);
@@ -638,7 +545,6 @@
   color: var(--text-primary);
 }
 @media (max-width: 850px) {
-  .showcase-layout,
   .question-layout,
   .findings-layout,
   .study-layout {
@@ -646,21 +552,11 @@
     gap: 22px;
   }
 
-  .flagship-break {
-    display: none;
-  }
-  .showcase-copy h2 {
-    max-width: 15ch;
-  }
   .reverse-study .research-figure {
     grid-area: auto;
   }
 }
 @media (max-width: 600px) {
-  .showcase-copy .project-actions {
-    gap: 4px 14px;
-  }
-
   .skill-catalog > li {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
