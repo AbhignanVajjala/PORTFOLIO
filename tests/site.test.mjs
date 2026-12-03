@@ -24,6 +24,12 @@ test("the homepage leads from the flagship to two investigations and two selecte
     "contact",
   ]);
   assert.match(home, /href="\/#agent-skills"/);
+  const availability = home.match(
+    /<div class="cover-availability">([\s\S]*?)<\/div>/,
+  )?.[1];
+  assert.ok(availability);
+  assert.match(availability, /Open to research internships and collaborations/);
+  assert.match(availability, /href="\/#contact"[^>]*>Contact me/);
   for (const slug of routes)
     assert.ok(home.includes('href="/projects/' + slug + '"'));
   const highlights = home.split('id="research"')[1].split("</section>")[0];
@@ -240,7 +246,7 @@ test("responsive FLUXNOVA diagrams prerender the engineered concept and scope an
     assert.equal(diagrams.length, 2);
     assert.doesNotMatch(
       page,
-      /flux-identifier|Carbon allocation · Schematic|WT \/ reference/,
+      /flux-identifier|Carbon allocation · Schematic|Conceptual pathway · motion shows direction only|WT \/ reference/,
     );
     const controls = page.match(
       /<button class="flux-motion"[^>]*aria-controls="([^"]+)"/,

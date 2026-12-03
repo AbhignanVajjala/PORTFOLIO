@@ -667,15 +667,7 @@ svg {
 }
 .flux-toolbar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 12px;
-}
-.flux-toolbar p {
-  margin: 0;
-  color: var(--text-secondary);
-  font: 400 0.8rem/1.5 var(--font-label);
+  justify-content: flex-end;
 }
 .flux-motion {
   display: inline-flex;
@@ -711,10 +703,6 @@ svg {
     display: block;
     width: min(100%, 365px);
     margin: 0 auto;
-  }
-  .flux-toolbar {
-    justify-content: center;
-    text-align: center;
   }
 }
 .flux-molecule {
@@ -790,13 +778,10 @@ svg {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flux-motion,
+  .flux-toolbar,
   .flux-flow-trail,
   .flux-flow-core {
     display: none;
-  }
-  .flux-toolbar {
-    padding-block: 6px;
   }
 }
 .about-section {

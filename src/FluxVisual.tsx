@@ -561,7 +561,6 @@ export function FluxVisual() {
         <FluxDiagram layout="narrow" />
       </div>
       <div className="flux-toolbar">
-        <p>Conceptual pathway · motion shows direction only</p>
         <button
           className="flux-motion"
           type="button"
