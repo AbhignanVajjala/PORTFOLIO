@@ -11,6 +11,24 @@ const agentPage = read(
 ).replace(/<!--[\s\S]*?-->/g, "");
 const routes = ["exo-target", "fluxnova", "bioinformatics-agent-skills"];
 
+test("every prerendered route initializes the theme before loading the app", () => {
+  const pages = [
+    home,
+    journey,
+    read("dist/404.html"),
+    ...routes.map((slug) => read(`dist/projects/${slug}.html`)),
+  ];
+  for (const page of pages) {
+    assert.match(page, /<html\b[^>]*data-theme="dark"/);
+    assert.match(page, /<meta name="color-scheme" content="dark"/);
+    const initializer = page.indexOf('localStorage.getItem("portfolio-theme")');
+    assert.ok(initializer > 0 && initializer < page.indexOf('type="module"'));
+    assert.match(page, /class="theme-toggle"[^>]*type="button"/);
+    assert.match(page, /Switch to light theme/);
+    assert.match(page, /Switch to dark theme/);
+  }
+});
+
 test("the homepage leads from the flagship to two investigations and two selected meetings", () => {
   const sections = [...home.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(
     (match) => match[1],

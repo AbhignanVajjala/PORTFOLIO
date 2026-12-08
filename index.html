@@ -1,10 +1,33 @@
 <!doctype html>
-<html lang="en" style="background: #000000; color-scheme: dark">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="color-scheme" content="dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#000000" />
+    <script>
+      // Set the theme before the browser paints the prerendered page.
+      try {
+        if (localStorage.getItem("portfolio-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          document.querySelector('meta[name="color-scheme"]').content = "light";
+          document.querySelector('meta[name="theme-color"]').content =
+            "#f8fbfe";
+        }
+      } catch {
+        // Storage may be disabled. The page starts in dark mode.
+      }
+    </script>
+    <style>
+      html {
+        background: #000;
+        color-scheme: dark;
+      }
+      html[data-theme="light"] {
+        background: #f8fbfe;
+        color-scheme: light;
+      }
+    </style>
     <title>
       Abhignan Vajjala | Computational Biology &amp; Research Software
     </title>

@@ -12,6 +12,7 @@ import "./style.css";
 import "./phase-one.css";
 import "./home.css";
 import "./assay.css";
+import "./theme.css";
 
 const root = document.getElementById("root")!;
 const app = (

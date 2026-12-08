@@ -1,0 +1,302 @@
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-inline-start: -16px;
+  color: var(--neon-core);
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+}
+.theme-toggle svg {
+  filter: var(--neon-stroke-soft);
+}
+.theme-toggle:hover {
+  background: var(--surface);
+  border-color: var(--border-active);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--border-active);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+}
+.theme-to-dark,
+:root[data-theme="light"] .theme-to-light {
+  display: none;
+}
+:root[data-theme="light"] .theme-to-dark {
+  display: block;
+}
+@media (max-width: 850px) {
+  .header-inner {
+    gap: clamp(6px, 1.5vw, 12px);
+  }
+  .theme-toggle {
+    margin-inline-start: auto;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f8fbfe;
+  --bg-secondary: #edf5fb;
+  --surface: #fff;
+  --surface-raised: #e6f1fa;
+  --text-primary: #102638;
+  --text-secondary: #405c70;
+  --text-muted: #526779;
+  --accent: #0755a0;
+  --accent-blue: #246caa;
+  --accent-highlight: var(--accent);
+  --accent-hover: #083c70;
+  --on-accent: #fff;
+  --border-subtle: #c6d8e6;
+  --control-border: #6b8ca8;
+  --border-active: var(--accent);
+  --exhibit: #061626;
+  --neon-white-core: var(--text-primary);
+  --neon-core: var(--accent);
+  --neon-cyan: var(--accent);
+  --neon-blue-core: var(--accent-blue);
+  --white-neon-heading: none;
+  --cyan-neon-heading: none;
+  --white-neon-link: none;
+  --neon-text: none;
+  --neon-text-soft: none;
+  --neon-text-blue: none;
+  --neon-label: none;
+  --neon-line-soft: none;
+  --neon-line-strong: none;
+  --neon-node: none;
+  --neon-button: 0 2px 4px rgb(8 60 112 / 16%);
+  --neon-button-active: 0 2px 6px rgb(8 60 112 / 24%);
+  --neon-stroke: none;
+  --neon-stroke-soft: none;
+  --neon-rule: linear-gradient(90deg, #8cb4d5, var(--border-subtle) 70%);
+}
+
+:root[data-theme="light"] .site-header {
+  background: var(--surface);
+}
+:root[data-theme="light"] .site-header::after {
+  background: var(--border-subtle);
+}
+:root[data-theme="light"] :is(.desktop-nav, .mobile-nav) a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+:root[data-theme="light"] :is(.theme-toggle, .menu-toggle, .button-outline) {
+  border-color: var(--control-border);
+}
+:root[data-theme="light"]
+  :is(.theme-toggle, .menu-toggle, .button-outline):hover {
+  background: var(--surface-raised);
+  border-color: var(--border-active);
+}
+:root[data-theme="light"] :is(.button-primary, .folio-action, .skip-link) {
+  color: var(--on-accent);
+}
+:root[data-theme="light"] .folio-action {
+  box-shadow: var(--neon-button);
+}
+:root[data-theme="light"] .folio-action:is(:hover, :focus-visible) {
+  background: var(--accent-hover);
+}
+:root[data-theme="light"] .portfolio-home {
+  --copy: var(--text-secondary);
+  --rule: var(--border-subtle);
+}
+:root[data-theme="light"] .home-cover {
+  background: radial-gradient(
+    ellipse at right center,
+    var(--surface-raised),
+    var(--bg-primary) 67%
+  );
+}
+:root[data-theme="light"] .hero-art {
+  inset: 25px 0 auto auto;
+  width: 48%;
+  height: calc(100% - 50px);
+  object-position: 72% center;
+  mask-image: none;
+  clip-path: polygon(5% 0, 100% 0, 100% 100%, 0 100%, 0 9%);
+}
+:root[data-theme="light"] #cover-name span,
+:root[data-theme="light"] .studies-heading {
+  text-shadow: none;
+}
+:root[data-theme="light"] .cover-availability {
+  color: var(--text-secondary);
+}
+:root[data-theme="light"] .cover-availability .folio-link {
+  border: 1px solid var(--control-border);
+  padding-inline: 11px;
+  background: var(--surface);
+  box-shadow: none;
+}
+:root[data-theme="light"]
+  .cover-availability
+  .folio-link:is(:hover, :focus-visible) {
+  background: var(--surface-raised);
+}
+:root[data-theme="light"] .home-flagship {
+  background:
+    radial-gradient(ellipse at 79% 54%, var(--surface-raised), transparent 68%),
+    var(--surface);
+  border-color: var(--border-subtle);
+}
+:root[data-theme="light"] .flagship-art {
+  width: 100%;
+  margin: 0;
+  mask-image: none;
+  clip-path: polygon(4% 0, 100% 0, 100% 92%, 96% 100%, 0 100%, 0 8%);
+}
+:root[data-theme="light"] .home-studies .studies-heading {
+  border-color: var(--border-subtle);
+}
+
+/* Each illustration retains its original highlight colors in a local dark field. */
+:root[data-theme="light"] .bio-illumination {
+  --neon-cyan: #00c7fb;
+  --neon-blue: #087edc;
+  mix-blend-mode: normal;
+  overflow: clip;
+  background: radial-gradient(ellipse at 51% 47%, #0b3250, var(--exhibit) 72%);
+}
+:root[data-theme="light"] .bio-illumination .bio-bloom {
+  opacity: 0.43;
+}
+:root[data-theme="light"] :is(.bio-vesicles, .bio-nuclei) {
+  border-radius: 50%;
+}
+:root[data-theme="light"] :is(.bio-golgi-er, .bio-protein) {
+  border-radius: 4px 18px 4px 4px;
+}
+:root[data-theme="light"] .flux-visual {
+  color-scheme: dark;
+  --accent-blue: #0088ff;
+  --accent-highlight: #a5f3ff;
+  --neon-core: #bdf9ff;
+  --neon-white-core: #f5fdff;
+  --neon-label: 0 0 6px rgb(0 217 255 / 26%);
+  --text-secondary: #b6d2e8;
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(8px, 1.1vw, 15px);
+}
+:root[data-theme="light"] .flux-visual::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -7px;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px #20465f;
+  background: radial-gradient(ellipse at 56% 50%, #092641, var(--exhibit) 73%);
+}
+
+:root[data-theme="light"] .home-meetings {
+  background: var(--bg-secondary);
+  border-color: var(--border-subtle);
+}
+:root[data-theme="light"] .meeting-events::before {
+  background: linear-gradient(var(--accent-blue), var(--control-border));
+  box-shadow: none;
+}
+:root[data-theme="light"] .meeting-meta::before {
+  box-shadow: 0 0 0 3px var(--surface-raised);
+}
+:root[data-theme="light"] .meeting-events .meeting-venue {
+  color: var(--text-secondary);
+}
+:root[data-theme="light"] .journey-action {
+  border-color: #1b5687;
+  border-inline-start-color: #62a5d9;
+  background: linear-gradient(105deg, #0a3257, #0c4a81);
+  color: var(--on-accent);
+}
+:root[data-theme="light"] #journey-action-description {
+  color: #d9ecfb;
+}
+:root[data-theme="light"] .journey-action svg {
+  color: #e0f5ff;
+  border-color: #79b2df;
+  filter: none;
+}
+:root[data-theme="light"]
+  .portfolio-home
+  .journey-action:is(:hover, :focus-visible) {
+  background: linear-gradient(105deg, #0a3257, #10568e);
+}
+:root[data-theme="light"] .site-footer {
+  background: var(--bg-secondary);
+}
+:root[data-theme="light"] .footer-bottom a {
+  text-shadow: none;
+}
+:root[data-theme="light"] .home-contact {
+  background: var(--surface);
+}
+
+:root[data-theme="light"] :is(.detail-hero, .research-section) {
+  background: radial-gradient(
+    ellipse at 85% 30%,
+    var(--surface-raised),
+    transparent 68%
+  );
+}
+:root[data-theme="light"] .detail-content {
+  background-image: none;
+}
+:root[data-theme="light"] .research-figure .figure-scroll {
+  background: var(--exhibit);
+}
+:root[data-theme="light"] .timeline::before {
+  background: linear-gradient(
+    var(--control-border),
+    var(--accent-blue),
+    var(--control-border)
+  );
+}
+:root[data-theme="light"] .assay-plate {
+  --assay-copy: var(--text-secondary);
+  border-color: var(--accent-blue);
+  background: var(--bg-secondary);
+}
+:root[data-theme="light"] :is(.assay-group, .assay-foot, .assay-bands.empty) {
+  border-color: var(--control-border);
+}
+:root[data-theme="light"] .specimen-join {
+  background: var(--control-border);
+}
+
+@media (max-width: 650px) {
+  :root[data-theme="light"] .home-cover {
+    display: grid;
+  }
+  :root[data-theme="light"] .hero-art {
+    position: static;
+    grid-row: 2;
+    justify-self: center;
+    width: calc(100% - 40px);
+    height: auto;
+    margin-block: 16px 24px;
+    clip-path: polygon(5% 0, 100% 0, 100% 91%, 95% 100%, 0 100%, 0 9%);
+  }
+  :root[data-theme="light"] .cover-nameplate .folio-label {
+    max-width: none;
+  }
+  :root[data-theme="light"] .cover-availability {
+    padding-bottom: 0;
+  }
+  :root[data-theme="light"] .exo-specimen {
+    width: 100%;
+  }
+}

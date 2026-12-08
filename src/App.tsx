@@ -15,6 +15,7 @@ import { ExoTargetPage, FluxnovaPage } from "./ResearchProjects";
 import { externalProps } from "./ProjectPresentation";
 
 import { Home } from "./Home";
+import { ThemeToggle } from "./ThemeToggle";
 
 function ScrollManager() {
   const { key, hash } = useLocation();
@@ -134,6 +135,7 @@ function Header() {
         <a href={`mailto:${person.email}`} className="header-cta">
           GET IN TOUCH <ArrowUpRight size={14} />
         </a>
+        <ThemeToggle />
         <button
           ref={menuToggle}
           className="menu-toggle"
