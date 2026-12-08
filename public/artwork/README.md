@@ -23,11 +23,15 @@ Created December 3, 2026 with built-in image generation. The 480px and 960px Web
 
 > Stylized concept art for a premium computational biology portfolio. Wide landscape 3:2. An intricate three-dimensional open cellular organelle at center, an oblique ovoid cross-section of fine membrane filaments and nested molecular lattices, intensely detailed as a macro scientific visualization. From its lower-left perimeter, sparse molecular fragments transition into orderly fine light pathways that curve around and through the structure, suggesting computational reconstruction. Strong singular focal subject, deep layering, cyan-white edges and restrained electric blue atmosphere. The backdrop must fade to pure black near ALL four edges, no obvious horizon. Artwork should stand alone at small web sizes, crisp materials and restrained bloom. No words, numbers, charts, panels, CPU, brain, robot, symbols, DNA double helix, framing border, or generic busy sci-fi UI. This is imaginative concept art, not a scientific figure.
 
-## Approved homepage artwork
+## Earlier approved dark homepage artwork
 
-The dark homepage uses the two supplied, approved illustrations as the hero DNA environment and the Agent Skills flagship scene. The hero crops toward the DNA at narrow widths. The flagship retains the central holographic figure and surrounding DNA and circuitry. Both are conceptual illustrations. The social card continues to use its existing dedicated asset.
+The earlier dark homepage used the supplied landscape DNA and holographic human illustrations. Both are conceptual illustrations and their WebP files are preserved.
 
 The approved source PNG hashes, WebP filenames, and conversion details are listed under `approvedArtwork` in [provenance.json](provenance.json).
+
+## Approved dark homepage replacements
+
+The supplied landscape DNA is served as `dark/hero-dna-refined-*.webp`. The dark flagship uses `dark/agent-skills-refined-*.webp`, the supplied illustration with the neural-network brain symbol. Both are conceptual AI-generated illustrations. The WebP derivatives use LANCZOS resizing at quality 88, with responsive positioning and edge masks applied in CSS. `approvedDarkArtwork` records the supplied PNG hashes in [provenance.json](provenance.json). The social card retains its dedicated asset.
 
 ## Approved light artwork
 

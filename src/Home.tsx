@@ -11,7 +11,7 @@ import { BiologicalArtwork } from "./BiologicalArtwork";
 import { FluxVisual } from "./FluxVisual";
 import { HelixScene } from "./HelixScene";
 import { Reveal } from "./Visuals";
-import { lightArtwork } from "./artwork";
+import { darkFlagshipArtwork, lightArtwork } from "./artwork";
 import {
   conferences,
   person,
@@ -25,6 +25,10 @@ import results from "./research-results.json";
 const skills = projects["bioinformatics-agent-skills"];
 const exo = projects["exo-target"];
 const flux = projects.fluxnova;
+const flagshipArtworkSizes =
+  "(max-width: 650px) 96vw, (max-width: 1450px) 57vw, 800px";
+const flagshipArtworkDescription =
+  "Conceptual artwork of a processor with a neural-network brain symbol, surrounded by DNA and scientific motifs";
 
 function Introduction() {
   return (
@@ -105,23 +109,20 @@ function Flagship() {
             <img
               className="flagship-art"
               data-artwork-theme="dark"
-              src="/artwork/agent-skills-sci-fi-1200.webp"
-              srcSet="/artwork/agent-skills-sci-fi-768.webp 768w, /artwork/agent-skills-sci-fi-1200.webp 1200w, /artwork/agent-skills-sci-fi-1672.webp 1672w"
-              sizes="(max-width: 650px) 96vw, (max-width: 1440px) 57vw, 880px"
-              width={1672}
-              height={941}
+              {...darkFlagshipArtwork}
+              sizes={flagshipArtworkSizes}
               loading="lazy"
               decoding="async"
-              alt="Conceptual artwork of a holographic human figure surrounded by DNA, cells, and circuitry"
+              alt={flagshipArtworkDescription}
             />
             <img
               className="flagship-art"
               data-artwork-theme="light"
               {...lightArtwork.flagship}
-              sizes="(max-width: 650px) 96vw, (max-width: 1336px) 57vw, 760px"
+              sizes={flagshipArtworkSizes}
               loading="lazy"
               decoding="async"
-              alt="Conceptual artwork of a processor with a neural-network brain symbol, surrounded by DNA and scientific motifs"
+              alt={flagshipArtworkDescription}
             />
           </Reveal>
         </div>

@@ -107,6 +107,33 @@
       "optimization": "WebP quality 88 with LANCZOS resizing. Responsive crop and blending are applied in CSS."
     }
   ],
+  "approvedDarkArtwork": [
+    {
+      "attachment": 1,
+      "name": "hero-dna-refined",
+      "sourceFile": "codex-clipboard-26bb23a3-91b5-4c94-8db9-9c2eaf0081c8.png",
+      "sourceSha256": "4c25e08f1d7dc9fc860b8cb467bd0f99ba166498293bcaf4ad9c363a052b497c",
+      "role": "User-approved conceptual AI-generated dark DNA illustration",
+      "derivatives": [
+        "dark/hero-dna-refined-768.webp",
+        "dark/hero-dna-refined-1200.webp",
+        "dark/hero-dna-refined-1672.webp"
+      ]
+    },
+    {
+      "attachment": 2,
+      "name": "agent-skills-refined",
+      "sourceFile": "codex-clipboard-dae9cb97-6afa-48ac-9566-f0b87ffe7d30.png",
+      "sourceSha256": "1bee055b12ba44d405aa1a7f4c8e25282dff918fb24e5fa8c5002afdd651e916",
+      "role": "User-approved conceptual AI-generated dark illustration with a neural-network brain symbol",
+      "derivatives": [
+        "dark/agent-skills-refined-480.webp",
+        "dark/agent-skills-refined-768.webp",
+        "dark/agent-skills-refined-1200.webp",
+        "dark/agent-skills-refined-1672.webp"
+      ]
+    }
+  ],
   "approvedLightArtwork": [
     {
       "attachment": 1,

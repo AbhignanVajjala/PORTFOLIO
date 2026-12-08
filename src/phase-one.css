@@ -544,6 +544,18 @@
 .evidence-note strong {
   color: var(--text-primary);
 }
+@media (min-width: 1100px) {
+  .detail-page .detail-hero-grid {
+    max-width: 1520px;
+  }
+  .study-layout .research-figure,
+  .findings-layout .selection-chart {
+    max-width: 760px;
+  }
+  .study-values {
+    max-width: 56ch;
+  }
+}
 @media (max-width: 850px) {
   .question-layout,
   .findings-layout,

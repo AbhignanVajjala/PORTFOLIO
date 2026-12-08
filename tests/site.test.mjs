@@ -119,17 +119,27 @@ test("homepage artwork and social sharing metadata use local production assets",
   assert.match(home, /class="hero-art"[^>]*alt=""/);
   assert.match(
     home,
-    /class="flagship-art"[^>]*alt="Conceptual artwork of a holographic human figure/,
+    /class="flagship-art"[^>]*data-artwork-theme="dark"[^>]*alt="Conceptual artwork of a processor with a neural-network brain symbol/,
   );
-  assert.doesNotMatch(home, /helix-binary|agent-skills-960\.webp|art-dna/);
+  assert.doesNotMatch(
+    home,
+    /helix-binary|agent-skills-960\.webp|art-dna|hero-bioinformatics-dna-|agent-skills-sci-fi-/,
+  );
   assert.match(
     home,
     /<h2 class="studies-heading" id="studies-title">Selected research<\/h2>/,
   );
-  for (const name of ["hero-bioinformatics-dna", "agent-skills-sci-fi"]) {
-    for (const width of [768, 1200, 1672]) {
-      const path = "artwork/" + name + "-" + width + ".webp";
-      assert.ok(home.includes("/" + path));
+  const { approvedDarkArtwork } = JSON.parse(
+    read("dist/artwork/provenance.json"),
+  );
+  assert.deepEqual(
+    approvedDarkArtwork.map(({ name }) => name),
+    ["hero-dna-refined", "agent-skills-refined"],
+  );
+  for (const { derivatives } of approvedDarkArtwork) {
+    for (const name of derivatives) {
+      const path = `artwork/${name}`;
+      assert.ok(home.includes(`/${path}`), path);
       assert.equal(
         readFileSync(new URL("dist/" + path, root)).toString("ascii", 8, 12),
         "WEBP",
@@ -170,8 +180,8 @@ test("the prerender preloads only the selected responsive hero artwork", () => {
     /<picture data-artwork-theme="light"><source media="\(max-width: 650px\)"[^>]*hero-dna-mobile-384\.webp/,
   );
   for (const [theme, width, name] of [
-    ["dark", 390, "hero-bioinformatics-dna"],
-    ["dark", 1440, "hero-bioinformatics-dna"],
+    ["dark", 390, "dark/hero-dna-refined"],
+    ["dark", 1440, "dark/hero-dna-refined"],
     ["light", 650, "hero-dna-mobile"],
     ["light", 651, "hero-dna-desktop"],
   ]) {

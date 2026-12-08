@@ -111,7 +111,9 @@ a:focus-visible,
   color: var(--text-primary);
 }
 .wrap {
-  width: min(1240px, calc(100% - 96px));
+  --desktop-content-width: 1760px;
+  --desktop-gutter: clamp(32px, 5.5vw - 28.5px, 80px);
+  width: min(var(--desktop-content-width), 100% - 2 * var(--desktop-gutter));
   margin-inline: auto;
 }
 /* Static light fields share a soft falloff. Each section places its own source. */
