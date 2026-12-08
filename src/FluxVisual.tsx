@@ -165,9 +165,20 @@ function FluxDiagram({ layout }: { layout: "wide" | "narrow" }) {
       </desc>
       <defs>
         <radialGradient id={id + "-field"}>
-          <stop stopColor="var(--accent-blue)" stopOpacity=".31" />
-          <stop offset=".48" stopColor="var(--accent-blue)" stopOpacity=".14" />
-          <stop offset="1" stopColor="var(--accent-blue)" stopOpacity="0" />
+          <stop
+            stopColor="var(--flux-field, var(--accent-blue))"
+            stopOpacity=".31"
+          />
+          <stop
+            offset=".48"
+            stopColor="var(--flux-field, var(--accent-blue))"
+            stopOpacity=".14"
+          />
+          <stop
+            offset="1"
+            stopColor="var(--flux-field, var(--accent-blue))"
+            stopOpacity="0"
+          />
         </radialGradient>
         <radialGradient
           id={id + "-icy"}
@@ -177,8 +188,8 @@ function FluxDiagram({ layout }: { layout: "wide" | "narrow" }) {
           fx=".29"
           fy=".22"
         >
-          <stop stopColor="var(--neon-white-core)" />
-          <stop offset=".17" stopColor="var(--neon-core)" />
+          <stop stopColor="var(--flux-highlight, var(--neon-white-core))" />
+          <stop offset=".17" stopColor="var(--flux-pale, var(--neon-core))" />
           <stop offset=".38" stopColor="#45dffa" />
           <stop offset=".65" stopColor="#0879b2" />
           <stop offset=".86" stopColor="#052443" />
@@ -192,35 +203,50 @@ function FluxDiagram({ layout }: { layout: "wide" | "narrow" }) {
           fx=".3"
           fy=".23"
         >
-          <stop stopColor="var(--neon-core)" />
-          <stop offset=".19" stopColor="var(--accent)" />
+          <stop stopColor="var(--flux-pale, var(--neon-core))" />
+          <stop offset=".19" stopColor="var(--flux-cyan, var(--accent))" />
           <stop offset=".45" stopColor="#1168ce" />
           <stop offset=".76" stopColor="#071c4a" />
           <stop offset="1" stopColor="#087cbb" />
         </radialGradient>
         <linearGradient id={id + "-rim"} x1="0" x2=".78" y1="0" y2="1">
-          <stop stopColor="var(--neon-core)" stopOpacity=".92" />
-          <stop offset=".48" stopColor="var(--accent)" stopOpacity=".45" />
-          <stop offset=".71" stopColor="var(--accent-blue)" stopOpacity=".18" />
-          <stop offset="1" stopColor="var(--accent)" stopOpacity=".7" />
+          <stop
+            stopColor="var(--flux-pale, var(--neon-core))"
+            stopOpacity=".92"
+          />
+          <stop
+            offset=".48"
+            stopColor="var(--flux-cyan, var(--accent))"
+            stopOpacity=".45"
+          />
+          <stop
+            offset=".71"
+            stopColor="var(--flux-blue, var(--accent-blue))"
+            stopOpacity=".18"
+          />
+          <stop
+            offset="1"
+            stopColor="var(--flux-cyan, var(--accent))"
+            stopOpacity=".7"
+          />
         </linearGradient>
         <linearGradient id={id + "-bond"} x1="0" x2=".8" y1="0" y2="1">
-          <stop stopColor="var(--neon-core)" />
-          <stop offset=".36" stopColor="var(--accent)" />
+          <stop stopColor="var(--flux-pale, var(--neon-core))" />
+          <stop offset=".36" stopColor="var(--flux-cyan, var(--accent))" />
           <stop offset=".72" stopColor="#074372" />
           <stop offset="1" stopColor="#1d8fcc" />
         </linearGradient>
         <linearGradient id={id + "-lipid"} x1="0" x2=".92" y1="0" y2="1">
-          <stop stopColor="var(--neon-core)" />
+          <stop stopColor="var(--flux-pale, var(--neon-core))" />
           <stop offset=".35" stopColor="#47bbfb" />
           <stop offset=".7" stopColor="#1350a1" />
-          <stop offset="1" stopColor="var(--accent-blue)" />
+          <stop offset="1" stopColor="var(--flux-blue, var(--accent-blue))" />
         </linearGradient>
         <linearGradient id={id + "-sugar"} x1=".17" x2=".82" y1="0" y2="1">
-          <stop stopColor="#197ead" />
-          <stop offset=".43" stopColor="#0f3a61" />
-          <stop offset=".63" stopColor="#0a2348" />
-          <stop offset="1" stopColor="#126b96" />
+          <stop stopColor="var(--flux-glycogen-light, #197ead)" />
+          <stop offset=".43" stopColor="var(--flux-glycogen-rim, #0f3a61)" />
+          <stop offset=".63" stopColor="var(--flux-glycogen-shadow, #0a2348)" />
+          <stop offset="1" stopColor="var(--flux-glycogen-rim, #126b96)" />
         </linearGradient>
         {(["active", "native"] as const).map((kind) => (
           <marker
@@ -237,7 +263,11 @@ function FluxDiagram({ layout }: { layout: "wide" | "narrow" }) {
             <path
               d="M1 1 7.5 5 1 9"
               fill="none"
-              stroke={kind === "native" ? "#7596ab" : "#bcf9ff"}
+              stroke={
+                kind === "native"
+                  ? "var(--flux-native-route, #7596ab)"
+                  : "var(--flux-active-route, #bcf9ff)"
+              }
               strokeWidth="1.6"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -248,8 +278,8 @@ function FluxDiagram({ layout }: { layout: "wide" | "narrow" }) {
           <path
             d="M-12 0 -6-8 7-10 13-2 7 8-6 10Z"
             transform="translate(0 3)"
-            fill="#062143"
-            stroke="#1973a5"
+            fill="var(--flux-glycogen-shadow, #062143)"
+            stroke="var(--flux-glycogen-rim, #1973a5)"
             strokeWidth="1.4"
           />
           <path
@@ -284,7 +314,11 @@ function FluxDiagram({ layout }: { layout: "wide" | "narrow" }) {
           />
         </g>
         <g id={id + "-fixation"}>
-          <circle r="21" fill="#061c31" stroke={paint("rim")} />
+          <circle
+            r="21"
+            fill="var(--flux-fixation, #061c31)"
+            stroke={paint("rim")}
+          />
           <path
             d="M-10 0a10 10 0 0 1 17-7m3 7a10 10 0 0 1-17 7M5-12l3 6-7 1m-6 17-3-6 7-1"
             fill="none"

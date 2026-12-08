@@ -35,6 +35,16 @@
 :root[data-theme="light"] .theme-to-dark {
   display: block;
 }
+[data-artwork-theme="light"],
+:root[data-theme="light"] [data-artwork-theme="dark"] {
+  display: none;
+}
+:root[data-theme="light"] img[data-artwork-theme="light"] {
+  display: block;
+}
+:root[data-theme="light"] picture[data-artwork-theme="light"] {
+  display: contents;
+}
 @media (max-width: 850px) {
   .header-inner {
     gap: clamp(6px, 1.5vw, 12px);
@@ -116,18 +126,17 @@
 }
 :root[data-theme="light"] .home-cover {
   background: radial-gradient(
-    ellipse at right center,
-    var(--surface-raised),
-    var(--bg-primary) 67%
+    ellipse at 89% 42%,
+    #e2f1fe,
+    var(--bg-primary) 73%
   );
 }
 :root[data-theme="light"] .hero-art {
-  inset: 25px 0 auto auto;
-  width: 48%;
-  height: calc(100% - 50px);
-  object-position: 72% center;
-  mask-image: none;
-  clip-path: polygon(5% 0, 100% 0, 100% 100%, 0 100%, 0 9%);
+  width: min(76vw, 1400px);
+  object-position: right 44%;
+  mask-image:
+    linear-gradient(90deg, transparent 20%, rgb(0 0 0 / 30%) 38%, #000 61%),
+    linear-gradient(0deg, transparent, #000 18%);
 }
 :root[data-theme="light"] #cover-name span,
 :root[data-theme="light"] .studies-heading {
@@ -149,57 +158,130 @@
 }
 :root[data-theme="light"] .home-flagship {
   background:
-    radial-gradient(ellipse at 79% 54%, var(--surface-raised), transparent 68%),
+    radial-gradient(ellipse at 72% 58%, #edf5fe, transparent 72%),
     var(--surface);
   border-color: var(--border-subtle);
 }
 :root[data-theme="light"] .flagship-art {
-  width: 100%;
-  margin: 0;
-  mask-image: none;
-  clip-path: polygon(4% 0, 100% 0, 100% 92%, 96% 100%, 0 100%, 0 8%);
+  mask-image:
+    linear-gradient(90deg, transparent, #000 22%, #000 89%, transparent),
+    linear-gradient(0deg, transparent, #000 15%, #000 84%, transparent);
 }
 :root[data-theme="light"] .home-studies .studies-heading {
   border-color: var(--border-subtle);
 }
 
-/* Each illustration retains its original highlight colors in a local dark field. */
-:root[data-theme="light"] .bio-illumination {
+/* The remaining dark-source illustrations retain a small local light field. */
+:root[data-theme="light"] .bio-illumination:not([data-light-artwork]) {
   --neon-cyan: #00c7fb;
   --neon-blue: #087edc;
   mix-blend-mode: normal;
   overflow: clip;
   background: radial-gradient(ellipse at 51% 47%, #0b3250, var(--exhibit) 72%);
 }
-:root[data-theme="light"] .bio-illumination .bio-bloom {
+:root[data-theme="light"]
+  .bio-illumination:not([data-light-artwork])
+  .bio-bloom {
   opacity: 0.43;
 }
-:root[data-theme="light"] :is(.bio-vesicles, .bio-nuclei) {
+:root[data-theme="light"] .bio-nuclei {
   border-radius: 50%;
 }
-:root[data-theme="light"] :is(.bio-golgi-er, .bio-protein) {
-  border-radius: 4px 18px 4px 4px;
+:root[data-theme="light"] .bio-protein {
+  mask-image:
+    linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(0deg, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
 }
+:root[data-theme="light"] .bio-illumination[data-light-artwork] {
+  mix-blend-mode: normal;
+}
+:root[data-theme="light"] .bio-illumination[data-light-artwork]::before {
+  content: none;
+}
+:root[data-theme="light"] .biological-art[data-artwork-theme="light"] {
+  mix-blend-mode: normal;
+}
+:root[data-theme="light"] .art-vesicles[data-artwork-theme="light"] {
+  mask-image:
+    linear-gradient(90deg, transparent, #000 16%, #000 85%, transparent),
+    linear-gradient(0deg, transparent, #000 16%, #000 86%, transparent);
+  mask-composite: intersect;
+}
+:root[data-theme="light"] .art-golgi-er[data-artwork-theme="light"] {
+  mask-image: radial-gradient(
+    ellipse 69% 71% at 49% 47%,
+    #000 52%,
+    transparent 92%
+  );
+}
+
 :root[data-theme="light"] .flux-visual {
-  color-scheme: dark;
-  --accent-blue: #0088ff;
-  --accent-highlight: #a5f3ff;
-  --neon-core: #bdf9ff;
-  --neon-white-core: #f5fdff;
-  --neon-label: 0 0 6px rgb(0 217 255 / 26%);
-  --text-secondary: #b6d2e8;
-  position: relative;
-  isolation: isolate;
-  padding-block: clamp(8px, 1.1vw, 15px);
+  --flux-field: #9acef1;
+  --flux-highlight: #f5fdff;
+  --flux-pale: #bcf3ff;
+  --flux-cyan: #24bce4;
+  --flux-blue: #1b7ccc;
+  --flux-fixation: #115f9f;
+  --flux-glycogen-rim: #82b4d6;
+  --flux-glycogen-light: #d4e9f7;
+  --flux-glycogen-shadow: #5d8fb0;
+  --flux-native-route: #62839e;
+  --flux-active-route: #1668b1;
 }
-:root[data-theme="light"] .flux-visual::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 -7px;
-  border-radius: var(--radius);
-  box-shadow: inset 0 0 0 1px #20465f;
-  background: radial-gradient(ellipse at 56% 50%, #092641, var(--exhibit) 73%);
+:root[data-theme="light"] .flux-molecule {
+  filter: drop-shadow(0 2px 3px rgb(17 125 190 / 24%));
+}
+:root[data-theme="light"] .flux-route-note {
+  fill: var(--text-secondary);
+}
+:root[data-theme="light"] .flux-node-labels [data-node="glycogen"] {
+  fill: #47657e;
+}
+:root[data-theme="light"]
+  .flux-node-labels
+  [data-node="glycogen"]
+  .flux-molecule {
+  opacity: 0.83;
+}
+:root[data-theme="light"] .flux-route-base {
+  stroke: #397eaf;
+  stroke-opacity: 1;
+  stroke-width: 1.65;
+}
+:root[data-theme="light"] .flux-route[data-kind="energy"] .flux-route-base {
+  stroke: #5984a9;
+}
+:root[data-theme="light"] .flux-route[data-kind="native"] .flux-route-base {
+  stroke: var(--flux-native-route);
+  stroke-width: 1.4;
+}
+:root[data-theme="light"]
+  .flux-route:is([data-kind="engineered"], [data-kind="proposed"])
+  .flux-route-base {
+  stroke: var(--flux-active-route);
+  stroke-width: 2.35;
+}
+:root[data-theme="light"] .flux-route-glow {
+  stroke: #3cafe8;
+  stroke-width: 5.6;
+  opacity: 0.34;
+  filter: drop-shadow(0 0 4px rgb(30 152 221 / 55%));
+}
+:root[data-theme="light"] .flux-flow-trail {
+  stroke: #26b5e9;
+  opacity: 0.75;
+}
+:root[data-theme="light"] .flux-flow-core {
+  stroke: #b7faff;
+  stroke-dasharray: 4 36;
+}
+:root[data-theme="light"] .flux-motion {
+  color: var(--accent);
+}
+:root[data-theme="light"] .flux-motion:is(:hover, :focus-visible) {
+  background: var(--surface-raised);
+  color: var(--accent-hover);
 }
 
 :root[data-theme="light"] .home-meetings {
@@ -277,26 +359,42 @@
   background: var(--control-border);
 }
 
-@media (max-width: 650px) {
-  :root[data-theme="light"] .home-cover {
-    display: grid;
-  }
+@media (650px < width < 1100px) {
   :root[data-theme="light"] .hero-art {
-    position: static;
-    grid-row: 2;
-    justify-self: center;
-    width: calc(100% - 40px);
-    height: auto;
-    margin-block: 16px 24px;
-    clip-path: polygon(5% 0, 100% 0, 100% 91%, 95% 100%, 0 100%, 0 9%);
+    height: calc(100% - 44px);
+    mask-image:
+      linear-gradient(90deg, transparent 27%, rgb(0 0 0 / 22%) 48%, #000 72%),
+      linear-gradient(0deg, transparent, #000 21%);
   }
-  :root[data-theme="light"] .cover-nameplate .folio-label {
-    max-width: none;
+}
+@media (max-width: 650px) {
+  :root[data-theme="light"] .hero-art {
+    width: 70vw;
+    height: clamp(195px, 57vw, 320px);
+    object-position: right 20%;
+    mask-image:
+      linear-gradient(90deg, transparent 5%, rgb(0 0 0 / 18%) 38%, #000 69%),
+      linear-gradient(0deg, transparent, #000 46%);
   }
-  :root[data-theme="light"] .cover-availability {
-    padding-bottom: 0;
+}
+@media (min-width: 1100px) {
+  :root[data-theme="light"] .about-note {
+    display: grid;
+    grid-template:
+      "title artwork" auto "copy artwork" auto / minmax(0, 1fr)
+      clamp(120px, 13vw, 164px);
+    align-items: center;
+    column-gap: 8px;
   }
-  :root[data-theme="light"] .exo-specimen {
+  :root[data-theme="light"] .about-note h2 {
+    grid-area: title;
+  }
+  :root[data-theme="light"] .about-note p {
+    grid-area: copy;
+  }
+  :root[data-theme="light"] .about-note .bio-golgi-er {
+    grid-area: artwork;
     width: 100%;
+    margin: 0;
   }
 }

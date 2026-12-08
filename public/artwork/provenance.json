@@ -106,5 +106,71 @@
       ],
       "optimization": "WebP quality 88 with LANCZOS resizing. Responsive crop and blending are applied in CSS."
     }
-  ]
+  ],
+  "approvedLightArtwork": [
+    {
+      "attachment": 1,
+      "name": "hero-dna-desktop",
+      "sourceFile": "codex-clipboard-3b26a16b-e325-4789-82ab-cb5a58cbb412.png",
+      "sourceSha256": "e5a07eb814d9fb5e611f3f53d9c6581aee077d0685259c2b667902e53f998063",
+      "role": "User-approved conceptual AI-generated desktop DNA illustration",
+      "derivatives": [
+        "light/hero-dna-desktop-768.webp",
+        "light/hero-dna-desktop-1200.webp",
+        "light/hero-dna-desktop-1672.webp"
+      ]
+    },
+    {
+      "attachment": 2,
+      "name": "hero-dna-mobile",
+      "sourceFile": "codex-clipboard-957c141e-697a-486d-aa9e-3dea342a0dbc.png",
+      "sourceSha256": "3ed84dbacf19dbf551cb3b11767843c43e84987ef52155d18685e85d3507d82e",
+      "role": "User-approved conceptual AI-generated mobile DNA illustration",
+      "derivatives": [
+        "light/hero-dna-mobile-384.webp",
+        "light/hero-dna-mobile-768.webp",
+        "light/hero-dna-mobile-1122.webp"
+      ]
+    },
+    {
+      "attachment": 3,
+      "name": "agent-skills-neural",
+      "sourceFile": "codex-clipboard-8dc9c897-bb9d-47ba-8682-c70883014025.png",
+      "sourceSha256": "7d97f1aa085a2dd952845ace339ce3b7b93b384fa88f02b3cd238945619bd2f2",
+      "role": "User-approved conceptual AI-generated illustration of a processor with a neural-network brain symbol",
+      "derivatives": [
+        "light/agent-skills-neural-480.webp",
+        "light/agent-skills-neural-768.webp",
+        "light/agent-skills-neural-1200.webp",
+        "light/agent-skills-neural-1672.webp"
+      ]
+    },
+    {
+      "attachment": 5,
+      "name": "golgi",
+      "sourceFile": "codex-clipboard-f9392719-7f2b-4609-ae02-222c3f035f49.png",
+      "sourceSha256": "3493c12e225acf4c13ef08c3e4956c2748d1c7d5c225d66f9f32d61a2a918442",
+      "role": "User-approved conceptual AI-generated Golgi illustration",
+      "derivatives": ["light/golgi-224.webp", "light/golgi-448.webp"]
+    },
+    {
+      "attachment": 6,
+      "name": "extracellular-vesicles",
+      "sourceFile": "codex-clipboard-424b0109-5212-4728-aed5-3721f3ecf27d.png",
+      "sourceSha256": "a2f94f2a2c22d07c6b68b7c2278f1a4658e7a5ff57ce538b9386cb17ad4800f4",
+      "role": "User-approved conceptual AI-generated extracellular vesicle illustration",
+      "derivatives": [
+        "light/extracellular-vesicles-320.webp",
+        "light/extracellular-vesicles-640.webp",
+        "light/extracellular-vesicles-960.webp"
+      ]
+    }
+  ],
+  "lightStylingReference": {
+    "attachment": 4,
+    "name": "fluxnova-pathway",
+    "sourceFile": "codex-clipboard-46b0ea0b-b6fa-40fd-a3f7-2cc9e580b827.png",
+    "sourceSha256": "a7a9c41439bd9e6cbf3b68c849d563ad99e51b1581b5a7a835c6ec2afe53448f",
+    "role": "User-approved conceptual AI-generated styling reference for the live SVG"
+  }
 }

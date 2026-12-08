@@ -1,15 +1,35 @@
+import { heroArtwork } from "./artwork";
+
 export function HelixScene() {
+  const { dark, lightDesktop, lightMobile, mobileMedia } = heroArtwork;
   return (
-    <img
-      className="hero-art"
-      src="/artwork/hero-bioinformatics-dna-1200.webp"
-      srcSet="/artwork/hero-bioinformatics-dna-768.webp 768w, /artwork/hero-bioinformatics-dna-1200.webp 1200w, /artwork/hero-bioinformatics-dna-1672.webp 1672w"
-      sizes="(max-width: 650px) 570px, (max-width: 1200px) 100vw, 84vw"
-      width={1672}
-      height={941}
-      fetchPriority="high"
-      decoding="async"
-      alt=""
-    />
+    <>
+      <img
+        className="hero-art"
+        data-artwork-theme="dark"
+        {...dark}
+        loading="lazy"
+        fetchPriority="high"
+        decoding="async"
+        alt=""
+      />
+      <picture data-artwork-theme="light">
+        <source
+          media={mobileMedia}
+          srcSet={lightMobile.srcSet}
+          sizes={lightMobile.sizes}
+          width={lightMobile.width}
+          height={lightMobile.height}
+        />
+        <img
+          className="hero-art"
+          {...lightDesktop}
+          loading="lazy"
+          fetchPriority="high"
+          decoding="async"
+          alt=""
+        />
+      </picture>
+    </>
   );
 }

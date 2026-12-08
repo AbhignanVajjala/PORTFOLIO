@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { lightArtwork } from "./artwork";
 
 export type ArtworkKind =
   "dna" | "mitochondrion" | "vesicles" | "protein" | "golgi-er" | "nuclei";
@@ -45,6 +46,9 @@ export function BiologicalArtwork({
 }) {
   const filterId = useId();
   const { near, medium, gain } = lighting[kind];
+  const light =
+    kind === "vesicles" || kind === "golgi-er" ? lightArtwork[kind] : undefined;
+  const darkLayer = light ? "dark" : undefined;
   const widths = kind === "dna" ? [480, 960] : [320, 640];
   const source = {
     src: `/artwork/${kind}-${widths[1]}.webp`,
@@ -54,12 +58,21 @@ export function BiologicalArtwork({
     sizes: displaySizes,
     width: widths[1],
     height: widths[1],
-    loading: priority ? "eager" : "lazy",
+    loading: priority && !light ? "eager" : "lazy",
     decoding: "async",
   } as const;
   return (
-    <span className={`bio-illumination bio-${kind}`}>
-      <svg className="bio-filter" width="0" height="0" aria-hidden="true">
+    <span
+      className={`bio-illumination bio-${kind}`}
+      data-light-artwork={light ? "" : undefined}
+    >
+      <svg
+        className="bio-filter"
+        width="0"
+        height="0"
+        aria-hidden="true"
+        data-artwork-theme={darkLayer}
+      >
         <filter
           id={filterId}
           x="-35%"
@@ -111,16 +124,34 @@ export function BiologicalArtwork({
       <img
         {...source}
         className={`biological-art art-${kind}`}
+        data-artwork-theme={darkLayer}
         alt={labels[kind]}
         fetchPriority={priority ? "high" : "auto"}
       />
       <img
         {...source}
         className="bio-bloom"
+        data-artwork-theme={darkLayer}
         style={{ filter: `url("#${filterId}")` }}
         alt=""
         aria-hidden="true"
       />
+      {light && (
+        <img
+          {...light}
+          className={`biological-art art-${kind}`}
+          data-artwork-theme="light"
+          sizes={displaySizes}
+          loading="lazy"
+          decoding="async"
+          fetchPriority={priority ? "high" : "auto"}
+          alt={
+            kind === "vesicles"
+              ? "Conceptual illustration of an extracellular vesicle in cross-section"
+              : "Conceptual illustration of the Golgi apparatus"
+          }
+        />
+      )}
     </span>
   );
 }

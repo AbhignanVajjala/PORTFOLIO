@@ -11,6 +11,7 @@ import { BiologicalArtwork } from "./BiologicalArtwork";
 import { FluxVisual } from "./FluxVisual";
 import { HelixScene } from "./HelixScene";
 import { Reveal } from "./Visuals";
+import { lightArtwork } from "./artwork";
 import {
   conferences,
   person,
@@ -103,6 +104,7 @@ function Flagship() {
           <Reveal>
             <img
               className="flagship-art"
+              data-artwork-theme="dark"
               src="/artwork/agent-skills-sci-fi-1200.webp"
               srcSet="/artwork/agent-skills-sci-fi-768.webp 768w, /artwork/agent-skills-sci-fi-1200.webp 1200w, /artwork/agent-skills-sci-fi-1672.webp 1672w"
               sizes="(max-width: 650px) 96vw, (max-width: 1440px) 57vw, 880px"
@@ -111,6 +113,15 @@ function Flagship() {
               loading="lazy"
               decoding="async"
               alt="Conceptual artwork of a holographic human figure surrounded by DNA, cells, and circuitry"
+            />
+            <img
+              className="flagship-art"
+              data-artwork-theme="light"
+              {...lightArtwork.flagship}
+              sizes="(max-width: 650px) 96vw, (max-width: 1336px) 57vw, 760px"
+              loading="lazy"
+              decoding="async"
+              alt="Conceptual artwork of a processor with a neural-network brain symbol, surrounded by DNA and scientific motifs"
             />
           </Reveal>
         </div>

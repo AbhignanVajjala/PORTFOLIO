@@ -25,6 +25,20 @@ Created December 3, 2026 with built-in image generation. The 480px and 960px Web
 
 ## Approved homepage artwork
 
-The current homepage uses the two supplied, approved illustrations as the hero DNA environment and the Agent Skills flagship scene. The hero crops toward the DNA at narrow widths. The flagship retains the central holographic figure and surrounding DNA and circuitry. Both are conceptual illustrations. The social card continues to use its existing dedicated asset.
+The dark homepage uses the two supplied, approved illustrations as the hero DNA environment and the Agent Skills flagship scene. The hero crops toward the DNA at narrow widths. The flagship retains the central holographic figure and surrounding DNA and circuitry. Both are conceptual illustrations. The social card continues to use its existing dedicated asset.
 
 The approved source PNG hashes, WebP filenames, and conversion details are listed under `approvedArtwork` in [provenance.json](provenance.json).
+
+## Approved light artwork
+
+Five supplied PNGs provide conceptual AI-generated illustrations for light mode. The originals are preserved in the supplied attachments. The files in `light/` are WebP derivatives using LANCZOS resizing and quality 88. Section-specific CSS masks soften the edges while preserving the supplied artwork compositions.
+
+| Attachment | Artwork | Placement |
+| --- | --- | --- |
+| 1 | `light/hero-dna-desktop-*.webp` | Wide home hero |
+| 2 | `light/hero-dna-mobile-*.webp` | Home hero at 650px and below |
+| 3 | `light/agent-skills-neural-*.webp` | Agent Skills flagship, with the approved neural-network brain symbol |
+| 5 | `light/golgi-*.webp` | About section |
+| 6 | `light/extracellular-vesicles-*.webp` | EXO-TARGET home preview and project hero |
+
+Attachment 4 is the palette and lighting reference for the live FLUXNOVA SVG. Source hashes and derivative filenames are recorded in [provenance.json](provenance.json).

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -153,6 +154,99 @@ test("homepage artwork and social sharing metadata use local production assets",
   const png = readFileSync(new URL("dist/og-portfolio-v2.png", root));
   assert.equal(png.toString("ascii", 1, 4), "PNG");
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});
+
+test("the prerender preloads only the selected responsive hero artwork", () => {
+  const preload = home.match(
+    /<script data-preload="hero-artwork">([\s\S]*?)<\/script>/,
+  )?.[1];
+  assert.ok(preload);
+  assert.ok(
+    home.indexOf('localStorage.getItem("portfolio-theme")') <
+      home.indexOf(preload),
+  );
+  assert.match(
+    home,
+    /<picture data-artwork-theme="light"><source media="\(max-width: 650px\)"[^>]*hero-dna-mobile-384\.webp/,
+  );
+  for (const [theme, width, name] of [
+    ["dark", 390, "hero-bioinformatics-dna"],
+    ["dark", 1440, "hero-bioinformatics-dna"],
+    ["light", 650, "hero-dna-mobile"],
+    ["light", 651, "hero-dna-desktop"],
+  ]) {
+    const requests = [];
+    runInNewContext(preload, {
+      matchMedia(query) {
+        assert.equal(query, "(max-width: 650px)");
+        return { matches: width <= 650 };
+      },
+      document: {
+        documentElement: { dataset: { theme } },
+        createElement: () => ({ imageSrcset: "" }),
+        head: { append: (link) => requests.push(link) },
+      },
+    });
+    assert.equal(requests.length, 1);
+    const [image] = requests;
+    assert.equal(image.rel, "preload");
+    assert.equal(image.as, "image");
+    assert.equal(image.fetchPriority, "high");
+    assert.ok(
+      image.imageSrcset
+        .split(", ")
+        .every((candidate) => candidate.includes(`${name}-`)),
+    );
+    assert.ok(
+      home
+        .match(/<(?:img|source)\b[^>]*>/g)
+        .some(
+          (tag) =>
+            tag.includes(`srcSet="${image.imageSrcset}"`) &&
+            tag.includes(`sizes="${image.imageSizes}"`),
+        ),
+    );
+  }
+  for (const slug of routes)
+    assert.doesNotMatch(
+      read(`dist/projects/${slug}.html`),
+      /data-preload="hero-artwork"/,
+    );
+});
+
+test("the approved light artwork ships in each corresponding prerender", () => {
+  const { approvedLightArtwork } = JSON.parse(
+    read("dist/artwork/provenance.json"),
+  );
+  assert.deepEqual(
+    approvedLightArtwork.map(({ attachment }) => attachment),
+    [1, 2, 3, 5, 6],
+  );
+  for (const { derivatives } of approvedLightArtwork) {
+    for (const name of derivatives) {
+      assert.ok(home.includes(`/artwork/${name}`), name);
+      assert.equal(
+        readFileSync(new URL(`dist/artwork/${name}`, root)).toString(
+          "ascii",
+          8,
+          12,
+        ),
+        "WEBP",
+      );
+    }
+  }
+  assert.match(
+    home,
+    /alt="Conceptual artwork of a processor with a neural-network brain symbol/,
+  );
+  assert.match(
+    read("dist/projects/exo-target.html"),
+    /<img[^>]+srcSet="\/artwork\/light\/extracellular-vesicles-320\.webp[^>]+data-artwork-theme="light"/,
+  );
+  assert.doesNotMatch(
+    read("dist/projects/fluxnova.html"),
+    /\/artwork\/light\//,
+  );
 });
 
 test("all seven academic milestones prerender on the indexable research route in event order", () => {
