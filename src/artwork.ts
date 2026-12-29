@@ -13,8 +13,9 @@ function artworkSource(
   };
 }
 
-// The homepage hero helix and the Agent Skills diagram are drawn in code
-// (HelixCanvas, SkillsDiagram). These raster illustrations remain in use.
+// The homepage hero helix is a procedurally rendered artwork (HeroHelix,
+// scripts/render_helix.py) and the Agent Skills diagram is drawn in SVG
+// (SkillsDiagram). These raster illustrations remain in use.
 export const lightArtwork = {
   vesicles: artworkSource("light/extracellular-vesicles", [320, 640, 960], 960),
   "golgi-er": artworkSource("light/golgi", [224, 448], 448),

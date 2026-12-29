@@ -47,8 +47,12 @@ Five supplied PNGs provide conceptual AI-generated illustrations for light mode.
 
 Attachment 4 is the palette and lighting reference for the live FLUXNOVA SVG. Source hashes and derivative filenames are recorded in [provenance.json](provenance.json).
 
-## Code-drawn homepage visuals
+## Code-generated homepage visuals
 
-Since December 29, 2026 the homepage hero and the Agent Skills flagship no longer use raster artwork. `src/HelixCanvas.tsx` draws a right-handed double helix in real 3D on a canvas, with about 10.5 base pairs per turn and an offset between the strands that suggests major and minor grooves. It is a stylized illustration, not a sequence-specific or physically simulated model. `src/SkillsDiagram.tsx` draws a concept diagram of skills, the agent and toolkit checks. Its pass outcomes are illustrative. Both visuals take their colors from the active theme, so one composition serves light and dark mode.
+Since December 29, 2026 the homepage hero and the Agent Skills flagship no longer use the supplied raster artwork.
+
+The hero DNA, `helix/{dark,light}-{640,1000}.webp`, is an original procedural render made by [`scripts/render_helix.py`](../../scripts/render_helix.py) (numpy, scipy and Pillow; deterministic seed). It is a vertical, right-handed double helix. Each backbone is built from stacked, jittered disc-shaped ribs, ray-cast as intersecting ellipsoids, and the base pairs are lumpy bars. Translucent molecular fragments float around it. Shading uses a key light, Fresnel rim, gloss and crease darkening, with glow, bloom and faint smoke added afterwards. The colours follow the site's cyan (`#62e7ff`) and electric blue (`#3d8dff`) accents. The style was guided by a user-supplied reference image, but no pixels from that image are used. It is a stylized illustration, not a sequence-specific or physically simulated model. Re-run the script to regenerate both variants.
+
+`src/SkillsDiagram.tsx` draws a concept diagram of skills, the agent and toolkit checks. Its pass outcomes are illustrative. It takes its colours from the active theme, so one composition serves light and dark mode.
 
 The previously approved hero and flagship WebP files (light attachments 1–3 and `approvedDarkArtwork`) remain in this directory with their provenance, but they are no longer referenced by any page.

@@ -9,7 +9,7 @@ import {
 import { Link } from "react-router-dom";
 import { BiologicalArtwork } from "./BiologicalArtwork";
 import { FluxVisual } from "./FluxVisual";
-import { HelixCanvas } from "./HelixCanvas";
+import { HeroHelix } from "./HeroHelix";
 import { SkillsDiagram } from "./SkillsDiagram";
 import {
   conferences,
@@ -33,7 +33,7 @@ function Introduction() {
       tabIndex={-1}
       aria-labelledby="cover-name"
     >
-      <HelixCanvas />
+      <HeroHelix />
       <div className="wrap cover-spread">
         <div className="cover-nameplate">
           <p className="folio-label">

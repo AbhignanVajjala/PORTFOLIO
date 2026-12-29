@@ -114,11 +114,27 @@ test("the synthetic assay preview aligns by specimen and keeps both unmatched sa
   );
 });
 
-test("homepage visuals are drawn in code and sharing metadata uses local assets", () => {
-  assert.match(
-    home,
-    /<canvas class="helix-canvas" aria-hidden="true"><\/canvas>/,
+test("homepage visuals ship locally and sharing metadata uses local assets", () => {
+  // The hero DNA is a decorative, theme-specific portrait render.
+  const helix = home.match(
+    /<div class="hero-helix" aria-hidden="true">([\s\S]*?)<\/div>/,
   );
+  assert.ok(helix, "hero helix markup");
+  for (const theme of ["dark", "light"]) {
+    assert.match(
+      helix[1],
+      new RegExp(
+        `class="hero-helix-${theme}" src="/artwork/helix/${theme}-1000\\.webp" srcSet="/artwork/helix/${theme}-640\\.webp 640w, /artwork/helix/${theme}-1000\\.webp 1000w"`,
+      ),
+    );
+    for (const width of [640, 1000])
+      assert.ok(
+        existsSync(new URL(`dist/artwork/helix/${theme}-${width}.webp`, root)),
+        `${theme}-${width}.webp`,
+      );
+  }
+  assert.equal((helix[1].match(/alt=""/g) ?? []).length, 2);
+  assert.doesNotMatch(home, /helix-canvas/);
   assert.match(home, /<figure class="skills-visual">/);
   const diagrams = [
     ...home.matchAll(
