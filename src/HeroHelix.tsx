@@ -1,41 +1,34 @@
-// The homepage hero DNA: an original, pre-rendered portrait artwork (see
-// scripts/render_helix.py), one variant per theme. CSS shows the variant for
-// the active theme, places it on the right of the hero and animates its
-// arrival. Decorative only: not a sequence-specific or simulated structure.
+// The homepage hero DNA: a Gemini-generated artwork prepared by
+// scripts/prepare_helix.py, one variant per theme. CSS shows the variant for
+// the active theme, places it on the right of the hero, animates its arrival,
+// a slow 3D sway and (in dark mode) a pulse of light travelling up the
+// strands. Decorative only: not a sequence-specific or simulated structure.
 
-const SIZES = "(max-width: 650px) 70vw, (max-width: 1100px) 40vw, 36vw";
+const SIZES = "(max-width: 650px) 60vw, (max-width: 1100px) 40vw, 36vw";
 
-function variant(theme: "dark" | "light") {
+function source(theme: "dark" | "light") {
   const base = `/artwork/helix/${theme}`;
   return {
-    src: `${base}-1000.webp`,
-    srcSet: `${base}-640.webp 640w, ${base}-1000.webp 1000w`,
+    src: `${base}-704.webp`,
+    srcSet: `${base}-480.webp 480w, ${base}-704.webp 704w`,
+    sizes: SIZES,
+    width: 704,
+    height: 1408,
+    alt: "",
+    decoding: "async" as const,
   };
 }
 
 export function HeroHelix() {
   return (
     <div className="hero-helix" aria-hidden="true">
-      <img
-        className="hero-helix-dark"
-        {...variant("dark")}
-        sizes={SIZES}
-        width={1000}
-        height={2000}
-        alt=""
-        decoding="async"
-        fetchPriority="high"
-      />
-      <img
-        className="hero-helix-light"
-        {...variant("light")}
-        sizes={SIZES}
-        width={1000}
-        height={2000}
-        alt=""
-        decoding="async"
-        loading="lazy"
-      />
+      <div className="hero-helix-art hero-helix-dark">
+        <img {...source("dark")} fetchPriority="high" />
+        <img className="hero-helix-shine" {...source("dark")} />
+      </div>
+      <div className="hero-helix-art hero-helix-light">
+        <img {...source("light")} loading="lazy" />
+      </div>
     </div>
   );
 }
