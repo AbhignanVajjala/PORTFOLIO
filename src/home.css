@@ -97,8 +97,7 @@
   overflow: clip;
   isolation: isolate;
   background:
-    radial-gradient(ellipse 60% 70% at 72% 50%, #021120, transparent 70%),
-    #000;
+    radial-gradient(ellipse 60% 70% at 72% 50%, #021120, transparent 70%), #000;
 }
 .helix-canvas {
   position: absolute;
@@ -294,7 +293,6 @@
   --sk-wire: #163f55;
   --sk-pulse: #c6fbff;
   --sk-accent: #7ae7ff;
-  --sk-warn: #ffbe5c;
   --sk-field: #0078ff;
   --sk-core-hi: #dffcff;
   --sk-core-mid: #19a9e6;
@@ -312,13 +310,6 @@
 }
 .skills-diagram-narrow {
   display: none;
-}
-.skills-visual figcaption {
-  margin-top: 10px;
-  color: var(--sk-muted);
-  font: 400 0.74rem/1.5 var(--font-label);
-  letter-spacing: 0.04em;
-  text-align: end;
 }
 .sk-caption {
   fill: var(--sk-muted);
@@ -427,12 +418,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.sk-check-flag :is(.sk-check-mark-bg, .sk-check-mark) {
-  stroke: var(--sk-warn);
-}
-.sk-check-flag .sk-check-box {
-  stroke: color-mix(in srgb, var(--sk-warn) 45%, var(--sk-chip-line));
-}
 .sk-check-label {
   fill: var(--sk-text);
   font: 600 13px var(--font-display);
@@ -442,9 +427,6 @@
   font: 500 10.5px var(--font-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-.sk-check-flag .sk-check-status {
-  fill: var(--sk-warn);
 }
 @media (prefers-reduced-motion: no-preference) {
   .sk-pulse {
@@ -467,9 +449,6 @@
   }
   .sk-core-pulse {
     animation: sk-ping 4.2s ease-out infinite 1.6s;
-  }
-  .sk-check-flag .sk-check-mark-bg {
-    animation: sk-flag 2.4s ease-in-out infinite;
   }
   .skills-visual :is(.sk-chip, .sk-check) {
     transition:
@@ -531,11 +510,6 @@
       scale: 1.9;
     }
   }
-  @keyframes sk-flag {
-    50% {
-      stroke-opacity: 0.35;
-    }
-  }
 }
 @media (max-width: 650px) {
   .skills-diagram-wide {
@@ -543,9 +517,6 @@
   }
   .skills-diagram-narrow {
     display: block;
-  }
-  .skills-visual figcaption {
-    text-align: start;
   }
 }
 .flagship-story p:first-child {

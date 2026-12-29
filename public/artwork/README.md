@@ -37,18 +37,18 @@ The supplied landscape DNA is served as `dark/hero-dna-refined-*.webp`. The dark
 
 Five supplied PNGs provide conceptual AI-generated illustrations for light mode. The originals are preserved in the supplied attachments. The files in `light/` are WebP derivatives using LANCZOS resizing and quality 88. Section-specific CSS masks soften the edges while preserving the supplied artwork compositions.
 
-| Attachment | Artwork | Placement |
-| --- | --- | --- |
-| 1 | `light/hero-dna-desktop-*.webp` | Wide home hero |
-| 2 | `light/hero-dna-mobile-*.webp` | Home hero at 650px and below |
-| 3 | `light/agent-skills-neural-*.webp` | Agent Skills flagship, with the approved neural-network brain symbol |
-| 5 | `light/golgi-*.webp` | About section |
-| 6 | `light/extracellular-vesicles-*.webp` | EXO-TARGET home preview and project hero |
+| Attachment | Artwork                               | Placement                                                            |
+| ---------- | ------------------------------------- | -------------------------------------------------------------------- |
+| 1          | `light/hero-dna-desktop-*.webp`       | Wide home hero                                                       |
+| 2          | `light/hero-dna-mobile-*.webp`        | Home hero at 650px and below                                         |
+| 3          | `light/agent-skills-neural-*.webp`    | Agent Skills flagship, with the approved neural-network brain symbol |
+| 5          | `light/golgi-*.webp`                  | About section                                                        |
+| 6          | `light/extracellular-vesicles-*.webp` | EXO-TARGET home preview and project hero                             |
 
 Attachment 4 is the palette and lighting reference for the live FLUXNOVA SVG. Source hashes and derivative filenames are recorded in [provenance.json](provenance.json).
 
 ## Code-drawn homepage visuals
 
-Since December 29, 2026 the homepage hero and the Agent Skills flagship no longer use raster artwork. `src/HelixCanvas.tsx` draws a right-handed double helix in real 3D on a canvas, with about 10.5 base pairs per turn and an offset between the strands that suggests major and minor grooves. It is a stylized illustration, not a sequence-specific or physically simulated model. `src/SkillsDiagram.tsx` draws a concept diagram of skills, the agent and toolkit checks. Its pass and flagged outcomes are illustrative. Both visuals take their colors from the active theme, so one composition serves light and dark mode.
+Since December 29, 2026 the homepage hero and the Agent Skills flagship no longer use raster artwork. `src/HelixCanvas.tsx` draws a right-handed double helix in real 3D on a canvas, with about 10.5 base pairs per turn and an offset between the strands that suggests major and minor grooves. It is a stylized illustration, not a sequence-specific or physically simulated model. `src/SkillsDiagram.tsx` draws a concept diagram of skills, the agent and toolkit checks. Its pass outcomes are illustrative. Both visuals take their colors from the active theme, so one composition serves light and dark mode.
 
 The previously approved hero and flagship WebP files (light attachments 1–3 and `approvedDarkArtwork`) remain in this directory with their provenance, but they are no longer referenced by any page.

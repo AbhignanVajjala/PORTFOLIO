@@ -17,7 +17,7 @@ const skills = [
 const checks = [
   { label: "Sample IDs matched", status: "Pass", tone: "pass" },
   { label: "Replicates independent", status: "Pass", tone: "pass" },
-  { label: "Batch confounding", status: "Flagged", tone: "flag" },
+  { label: "File formats valid", status: "Pass", tone: "pass" },
 ] as const;
 
 type Layout = "wide" | "narrow";
@@ -101,10 +101,9 @@ function Diagram({ layout }: { layout: Layout }) {
     >
       <title id={id + "-title"}>How Bioinformatics Agent Skills works</title>
       <desc id={id + "-description"}>
-        Concept diagram. Seven core skills, from RNA-seq to file formats, load
-        into an AI coding agent. The optional toolkit then runs checks such as
-        matching sample IDs, confirming independent replicates and flagging
-        batch confounding. The outcomes shown are illustrative.
+        Seven core skills, from RNA-seq to file formats, load into an AI coding
+        agent. The optional toolkit then runs checks such as matching sample
+        IDs, confirming independent replicates and validating file formats.
       </desc>
       <defs>
         <radialGradient id={id + "-core"} cx=".42" cy=".38" r=".7">
@@ -256,11 +255,7 @@ function Diagram({ layout }: { layout: Layout }) {
               />
               <path
                 className="sk-check-mark"
-                d={
-                  check.tone === "pass"
-                    ? `M${card.x + 17} ${cy} l3.6 3.8 7-7.6`
-                    : `M${card.x + 22} ${cy - 5} v6 M${card.x + 22} ${cy + 5} v.4`
-                }
+                d={`M${card.x + 17} ${cy} l3.6 3.8 7-7.6`}
               />
               <text className="sk-check-label" x={card.x + 42} y={cy - 2}>
                 {check.label}
@@ -281,7 +276,6 @@ export function SkillsDiagram() {
     <figure className="skills-visual">
       <Diagram layout="wide" />
       <Diagram layout="narrow" />
-      <figcaption>Concept diagram · outcomes are illustrative</figcaption>
     </figure>
   );
 }

@@ -151,7 +151,17 @@ test("homepage visuals are drawn in code and sharing metadata uses local assets"
     ])
       assert.ok(diagram.includes(">" + skill + "</text>"), skill);
   }
-  assert.match(home, /Concept diagram · outcomes are illustrative/);
+  // Every toolkit check in the diagram passes; nothing reads as a failure.
+  for (const check of [
+    "Sample IDs matched",
+    "Replicates independent",
+    "File formats valid",
+  ])
+    assert.ok(home.includes(">" + check + "</text>"), check);
+  assert.doesNotMatch(
+    home,
+    /Flagged|Batch confounding|outcomes are illustrative/,
+  );
   assert.doesNotMatch(
     home,
     /hero-art|flagship-art|hero-dna-|agent-skills-refined|agent-skills-neural|helix-binary|agent-skills-960\.webp|art-dna|hero-bioinformatics-dna-|agent-skills-sci-fi-/,

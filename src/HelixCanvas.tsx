@@ -1,71 +1,62 @@
 import { useEffect, useRef } from "react";
 
-// A right-handed, B-DNA-like double helix rendered in 3D on a canvas. Each
-// backbone is a tube built from many shaded atoms and each base pair is a
-// chain of beads, in the spirit of a space-filling model. It assembles on
-// load, rotates slowly, follows the active theme and honors reduced motion.
-// Decorative only: it is not a sequence-specific or simulated structure.
+// A right-handed, B-DNA-like double helix rendered in 3D on a canvas, drawn as
+// a glossy illustration: each backbone is a tube of fused, rim-lit segments,
+// each base pair a rounded bar split in the middle, with vesicle-like droplets
+// drifting around it. It assembles on load, rotates slowly, follows the active
+// theme and honors reduced motion. Decorative only: not a sequence-specific or
+// simulated structure.
 
-const PAIRS = 44;
+const PAIRS = 40;
 const PAIRS_PER_TURN = 10.5;
 const GROOVE = Math.PI * 0.76; // strand offset that opens major and minor grooves
+const SEGMENTS_PER_PAIR = 5;
 const INTRO_MS = 2200;
-const LEVELS = 9;
-const BUCKETS = 160;
-const SEQUENCE = "ATGCGTACCTGATCGGATCCATGCAAGCTTGCGTACGATCGTAC";
-const COMPLEMENT: Record<string, string> = { A: "T", T: "A", G: "C", C: "G" };
+const HUES = 12;
+const LEVELS = 6;
+const CELL = 64;
+const WHITE = [255, 255, 255] as const;
 
 type RGB = readonly [number, number, number];
 type Theme = "dark" | "light";
 
 const themes = {
   dark: {
-    // cyan, azure, deep blue, pale silver: the mix of the original artwork
-    atoms: [
-      [70, 206, 250],
-      [44, 120, 232],
-      [30, 76, 186],
-      [168, 196, 220],
+    glass: true,
+    // cyan at the near end, through azure, to electric blue at the far end
+    ramp: [
+      [104, 236, 255],
+      [66, 192, 255],
+      [61, 141, 255],
+      [86, 108, 250],
     ] as RGB[],
-    shadow: [3, 10, 28] as RGB,
-    tube: [
-      [5, 18, 44],
-      [24, 78, 150],
-    ] as RGB[],
-    fog: [0.38, 0.86],
-    bloom: 0.2,
-    aura: "0 96 220",
-    particle: "140 220 255",
-    wave: "56 160 240",
-    molecule: "120 200 255",
+    shadow: [4, 14, 40] as RGB,
+    fog: [0.36, 0.9],
+    bloom: 0.26,
+    aura: "0 104 230",
+    particle: "150 224 255",
+    bubble: "150 220 255",
     spark: "210 248 255",
   },
   light: {
-    atoms: [
-      [74, 182, 238],
-      [40, 128, 214],
-      [26, 90, 184],
-      [206, 232, 248],
+    glass: false,
+    ramp: [
+      [44, 168, 226],
+      [26, 130, 208],
+      [18, 100, 184],
+      [44, 82, 180],
     ] as RGB[],
-    shadow: [9, 40, 86] as RGB,
-    tube: [
-      [150, 190, 226],
-      [40, 112, 190],
-    ] as RGB[],
-    fog: [0.34, 0.9],
+    shadow: [10, 44, 96] as RGB,
+    fog: [0.3, 0.92],
     bloom: 0,
     aura: "110 176 236",
     particle: "34 104 172",
-    wave: "40 128 206",
-    molecule: "40 120 200",
+    bubble: "30 120 200",
     spark: "60 150 230",
   },
 } as const;
 
 type Palette = (typeof themes)[Theme];
-
-// Base pair halves use the silver and cyan atoms for A/T and blue for G/C.
-const baseColor: Record<string, number> = { A: 3, T: 0, G: 1, C: 0 };
 
 const mix = (a: RGB, b: RGB, t: number): RGB => [
   a[0] + (b[0] - a[0]) * t,
@@ -78,46 +69,86 @@ const clamp = (value: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, value));
 const easeOut = (value: number) => 1 - Math.pow(1 - value, 3);
 
-const CELL = 40;
+function ramp(stops: readonly RGB[], t: number): RGB {
+  const x = clamp(t) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(x));
+  return mix(stops[i], stops[i + 1], x - i);
+}
+
+const levelLight = (level: number) => 0.35 + (0.65 * level) / (LEVELS - 1);
 
 /**
- * Every shaded atom sprite (specular highlight, body color, darker rim) in one
- * atlas: a column per lighting level, a row per atom color. Drawing from a
- * single source image lets the browser batch thousands of atoms per frame.
+ * Every backbone segment sprite in one atlas: a row per hue along the strand,
+ * a column per depth level. Dark mode uses a glassy, rim-lit body; light mode
+ * a solid, softly shaded one. Both carry a specular highlight on one side,
+ * which lines up into a continuous gloss along the tube.
  */
-function atomAtlas(colors: readonly RGB[], shadow: RGB) {
+function segmentAtlas(palette: Palette) {
   const atlas = document.createElement("canvas");
   atlas.width = CELL * LEVELS;
-  atlas.height = CELL * colors.length;
+  atlas.height = CELL * HUES;
   const ctx = atlas.getContext("2d")!;
-  const r = CELL / 2;
-  colors.forEach((color, row) => {
+  const r = CELL / 2 - 1;
+  for (let hue = 0; hue < HUES; hue++) {
+    const color = ramp(palette.ramp, hue / (HUES - 1));
     for (let level = 0; level < LEVELS; level++) {
-      const x = level * CELL;
-      const y = row * CELL;
-      const light = 0.16 + (0.84 * level) / (LEVELS - 1);
-      const body = mix(shadow, color, light);
-      const highlight = mix(body, [255, 255, 255], 0.14 + 0.3 * light);
-      const rim = mix(shadow, body, 0.42);
-      const gradient = ctx.createRadialGradient(
-        x + r * 0.68,
-        y + r * 0.64,
-        r * 0.04,
-        x + r,
-        y + r,
-        r - 0.5,
-      );
-      gradient.addColorStop(0, css(highlight));
-      gradient.addColorStop(0.36, css(body));
-      gradient.addColorStop(0.88, css(rim));
-      gradient.addColorStop(1, css(rim, 0));
-      ctx.fillStyle = gradient;
+      const x = level * CELL + CELL / 2;
+      const y = hue * CELL + CELL / 2;
+      const light = levelLight(level);
+      const body = mix(palette.shadow, color, light);
+      const fill = ctx.createRadialGradient(x, y, 0, x, y, r);
+      if (palette.glass) {
+        fill.addColorStop(0, css(mix(palette.shadow, body, 0.6)));
+        fill.addColorStop(0.55, css(body));
+        fill.addColorStop(0.84, css(mix(body, WHITE, 0.3)));
+        fill.addColorStop(0.95, css(mix(body, WHITE, 0.18), 0.7));
+        fill.addColorStop(1, css(body, 0));
+      } else {
+        fill.addColorStop(0, css(mix(body, WHITE, 0.24)));
+        fill.addColorStop(0.6, css(body));
+        fill.addColorStop(0.92, css(mix(palette.shadow, body, 0.62)));
+        fill.addColorStop(1, css(mix(palette.shadow, body, 0.62), 0));
+      }
+      ctx.fillStyle = fill;
       ctx.beginPath();
-      ctx.arc(x + r, y + r, r - 0.5, 0, Math.PI * 2);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      const hx = x - r * 0.08;
+      const hy = y - r * 0.44;
+      const gloss = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 0.42);
+      gloss.addColorStop(0, `rgb(255 255 255 / ${0.22 + 0.42 * light})`);
+      gloss.addColorStop(1, "rgb(255 255 255 / 0)");
+      ctx.fillStyle = gloss;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
     }
-  });
+  }
   return atlas;
+}
+
+/** A translucent droplet: nearly clear center, bright rim, small highlight. */
+function bubbleSprite(rgb: string, size = 96) {
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = size;
+  const ctx = sprite.getContext("2d")!;
+  const r = size / 2;
+  const body = ctx.createRadialGradient(r, r, 0, r, r, r - 1);
+  body.addColorStop(0, `rgb(${rgb} / 0.04)`);
+  body.addColorStop(0.68, `rgb(${rgb} / 0.09)`);
+  body.addColorStop(0.88, `rgb(${rgb} / 0.46)`);
+  body.addColorStop(0.97, `rgb(${rgb} / 0.18)`);
+  body.addColorStop(1, `rgb(${rgb} / 0)`);
+  ctx.fillStyle = body;
+  ctx.fillRect(0, 0, size, size);
+  const hx = r * 0.66;
+  const hy = r * 0.62;
+  const shine = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 0.24);
+  shine.addColorStop(0, "rgb(255 255 255 / 0.75)");
+  shine.addColorStop(1, "rgb(255 255 255 / 0)");
+  ctx.fillStyle = shine;
+  ctx.fillRect(0, 0, size, size);
+  return sprite;
 }
 
 function glowSprite(rgb: string, size = 128) {
@@ -134,7 +165,7 @@ function glowSprite(rgb: string, size = 128) {
   return sprite;
 }
 
-/** Deterministic pseudo-random numbers, so the molecule looks the same on every load. */
+/** Deterministic pseudo-random numbers, so the scene looks the same on every load. */
 function random(seed: number) {
   let state = seed >>> 0;
   return () => {
@@ -146,103 +177,32 @@ function random(seed: number) {
   };
 }
 
-type Quality = { slicesPerPair: number; ring: number; rungBeads: number };
-
-/** Static atom layout in tube coordinates. Only the 3D pose changes per frame. */
-function buildModel({ slicesPerPair, ring, rungBeads }: Quality) {
-  const next = random(73);
-  const slices = (PAIRS - 1) * slicesPerPair + 1;
-  const count = slices * ring;
-  const strands = [0, 1].map(() => {
-    const phi = new Float32Array(count);
-    const lift = new Float32Array(count);
-    const size = new Float32Array(count);
-    const color = new Uint8Array(count);
-    for (let k = 0; k < slices; k++) {
-      // Stagger each ring so atoms pack like a granular surface, not a grid.
-      const twist = k * 2.399963;
-      for (let j = 0; j < ring; j++) {
-        const i = k * ring + j;
-        phi[i] = twist + (Math.PI * 2 * j) / ring + (next() - 0.5) * 0.5;
-        lift[i] = 0.9 + next() * 0.16;
-        size[i] = 0.82 + next() * 0.36;
-        const pick = next();
-        color[i] = pick < 0.34 ? 0 : pick < 0.7 ? 1 : pick < 0.84 ? 2 : 3;
-      }
-    }
-    return { phi, lift, size, color };
-  });
-  const rung = Array.from({ length: PAIRS * rungBeads }, () => ({
-    size: 0.85 + next() * 0.3,
-    wobble: (next() - 0.5) * 0.5,
+function buildScene() {
+  const next = random(29);
+  const bubbles = Array.from({ length: 18 }, () => ({
+    u: next(),
+    side: next() < 0.5 ? -1 : 1,
+    offset: 1.3 + next() * 1.5,
+    size: 0.07 + Math.pow(next(), 1.6) * 0.24,
+    squash: 0.74 + next() * 0.26,
+    turn: next() * Math.PI,
+    spin: (next() - 0.5) * 0.3,
+    speed: 0.004 + next() * 0.008,
+    wobble: next() * Math.PI * 2,
+    alpha: 0.35 + next() * 0.4,
   }));
-  // Two small protein-like clusters bound to the outside of the backbone.
-  const clusters = [
-    { strand: 0, slice: 14.3 },
-    { strand: 1, slice: 31.6 },
-  ].map(({ strand, slice }) => ({
-    strand,
-    slice,
-    atoms: Array.from({ length: 46 }, () => {
-      const a = next() * Math.PI * 2;
-      const b = Math.acos(2 * next() - 1);
-      const d = Math.cbrt(next());
-      return {
-        // offsets along the radial, binormal and tangent directions
-        r: Math.sin(b) * Math.cos(a) * d,
-        b: Math.sin(b) * Math.sin(a) * d,
-        t: Math.cos(b) * d,
-        size: 0.8 + next() * 0.45,
-        color: next() < 0.65 ? 2 : 1,
-      };
-    }),
-  }));
-  const particles = Array.from({ length: 70 }, () => ({
+  const particles = Array.from({ length: 44 }, () => ({
     x: next(),
     y: next(),
     z: 0.25 + next() * 0.75,
     speed: 0.004 + next() * 0.01,
     twinkle: next() * Math.PI * 2,
   }));
-  return {
-    slices,
-    ring,
-    rungBeads,
-    slicesPerPair,
-    strands,
-    rung,
-    clusters,
-    particles,
-  };
+  return { bubbles, particles };
 }
 
-const molecules = [
-  { x: 0.5, y: 0.17, scale: 1, spin: 0.3 },
-  { x: 0.9, y: 0.66, scale: 0.8, spin: -0.5 },
-  { x: 0.36, y: 0.6, scale: 0.7, spin: 1.2 },
-];
-const moleculeNodes = [
-  [0, 0],
-  [1, -0.6],
-  [2, 0],
-  [2, 1.15],
-  [1, 1.75],
-  [0, 1.15],
-  [3, -0.6],
-  [-1, -0.6],
-  [1, 2.95],
-] as const;
-const moleculeBonds = [
-  [0, 1],
-  [1, 2],
-  [2, 3],
-  [3, 4],
-  [4, 5],
-  [5, 0],
-  [2, 6],
-  [0, 7],
-  [4, 8],
-] as const;
+const SEGMENTS = (PAIRS - 1) * SEGMENTS_PER_PAIR + 1;
+const ITEMS = SEGMENTS * 2 + PAIRS * 2;
 
 export function HelixCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -264,7 +224,7 @@ export function HelixCanvas() {
       document.documentElement.dataset.theme === "light" ? "light" : "dark";
     let palette: Palette = themes[theme];
     let sprites = buildSprites(palette);
-    let model = buildModel(quality());
+    const scene = buildScene();
     let phase = 0.6;
     let elapsed = reduceMotion ? INTRO_MS : 0;
     let last = performance.now();
@@ -274,57 +234,40 @@ export function HelixCanvas() {
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const dial = { value: 0, target: 0 };
 
-    // Draw list, bucket-sorted by depth each frame.
-    let capacity = 0;
-    let kind = new Uint8Array(0);
-    let px = new Float32Array(0);
-    let py = new Float32Array(0);
-    let qx = new Float32Array(0);
-    let qy = new Float32Array(0);
-    let size = new Float32Array(0);
-    let alpha = new Float32Array(0);
-    let sprite = new Uint16Array(0);
-    let bucket = new Uint16Array(0);
-    let order = new Uint32Array(0);
-    const counts = new Uint32Array(BUCKETS + 1);
-    let items = 0;
-
-    function quality(): Quality {
-      const small = window.innerWidth < 700;
-      const lowPower = (navigator.hardwareConcurrency || 4) < 8;
-      if (small) return { slicesPerPair: 6, ring: 8, rungBeads: 13 };
-      if (lowPower) return { slicesPerPair: 7, ring: 9, rungBeads: 15 };
-      return { slicesPerPair: 9, ring: 12, rungBeads: 18 };
-    }
-
-    function ensureCapacity() {
-      const needed =
-        model.slices * model.ring * 2 +
-        model.slices * 2 +
-        PAIRS * model.rungBeads +
-        model.clusters.length * 60 +
-        64;
-      if (needed <= capacity) return;
-      capacity = needed;
-      kind = new Uint8Array(capacity);
-      px = new Float32Array(capacity);
-      py = new Float32Array(capacity);
-      qx = new Float32Array(capacity);
-      qy = new Float32Array(capacity);
-      size = new Float32Array(capacity);
-      alpha = new Float32Array(capacity);
-      sprite = new Uint16Array(capacity);
-      bucket = new Uint16Array(capacity);
-      order = new Uint32Array(capacity);
-    }
+    // Strand centers in screen space, and the depth-sorted draw list.
+    const sx = [new Float32Array(SEGMENTS), new Float32Array(SEGMENTS)];
+    const sy = [new Float32Array(SEGMENTS), new Float32Array(SEGMENTS)];
+    const sz = [new Float32Array(SEGMENTS), new Float32Array(SEGMENTS)];
+    const sd = [new Float32Array(SEGMENTS), new Float32Array(SEGMENTS)];
+    const ss = [new Float32Array(SEGMENTS), new Float32Array(SEGMENTS)];
+    const kind = new Uint8Array(ITEMS);
+    const ax = new Float32Array(ITEMS);
+    const ay = new Float32Array(ITEMS);
+    const bx = new Float32Array(ITEMS);
+    const by = new Float32Array(ITEMS);
+    const depth = new Float32Array(ITEMS);
+    const size = new Float32Array(ITEMS);
+    const alpha = new Float32Array(ITEMS);
+    const tone = new Uint16Array(ITEMS);
+    const order: number[] = [];
 
     function buildSprites(next: Palette) {
+      const rung: string[] = [];
+      const rungGloss: string[] = [];
+      for (let hue = 0; hue < HUES; hue++) {
+        const color = ramp(next.ramp, hue / (HUES - 1));
+        for (let level = 0; level < LEVELS; level++) {
+          const body = mix(next.shadow, color, levelLight(level) * 0.92);
+          rung.push(css(body));
+          rungGloss.push(css(mix(body, WHITE, next.glass ? 0.5 : 0.4)));
+        }
+      }
       return {
-        atoms: atomAtlas(next.atoms, next.shadow),
-        tube: Array.from({ length: 12 }, (_, i) =>
-          css(mix(next.tube[0], next.tube[1], i / 11)),
-        ),
+        atlas: segmentAtlas(next),
+        bubble: bubbleSprite(next.bubble),
         spark: glowSprite(next.spark),
+        rung,
+        rungGloss,
       };
     }
 
@@ -332,17 +275,13 @@ export function HelixCanvas() {
       const box = canvas!.getBoundingClientRect();
       width = box.width;
       height = box.height;
-      ratio = Math.min(window.devicePixelRatio || 1, width < 700 ? 1.5 : 2);
+      ratio = Math.min(window.devicePixelRatio || 1, 2);
       canvas!.width = Math.max(1, Math.round(width * ratio));
       canvas!.height = Math.max(1, Math.round(height * ratio));
       bloomSmall.width = Math.max(1, Math.round(canvas!.width / 6));
       bloomSmall.height = Math.max(1, Math.round(canvas!.height / 6));
       bloomWide.width = Math.max(1, Math.round(canvas!.width / 16));
       bloomWide.height = Math.max(1, Math.round(canvas!.height / 16));
-      const nextModel = buildModel(quality());
-      if (nextModel.slices * nextModel.ring !== model.slices * model.ring)
-        model = nextModel;
-      ensureCapacity();
       if (reduceMotion || !frame) render();
     }
 
@@ -356,23 +295,23 @@ export function HelixCanvas() {
       ctx!.clearRect(0, 0, width, height);
       if (!width || !height) return;
 
+      const narrow = width < 700;
       const wide = width / height > 1.45;
       const angle = wide ? -0.46 : -0.74;
       const cx = width * (wide ? 0.6 : 0.66);
       const cy = height * 0.52;
       const length = Math.hypot(width, height) * (wide ? 1.04 : 1.14);
-      const radius = Math.min(height * 0.17, wide ? 150 : 124, width * 0.2);
-      const tube = radius * 0.19;
-      const atomRadius =
-        tube * (model.ring >= 12 ? 0.38 : model.ring >= 9 ? 0.42 : 0.48);
+      const radius = narrow
+        ? Math.min(height * 0.13, width * 0.1)
+        : Math.min(height * 0.16, wide ? 140 : 118, width * 0.2);
+      const tube = radius * 0.21;
       const focal = 1100;
-      const maxDepth = radius + tube + radius * 0.6;
 
       // View rotation: pointer yaw and pitch, then the in-plane tilt.
       const yaw = pointer.x * 0.3;
       const pitch = pointer.y * 0.16;
-      const cy0 = Math.cos(yaw);
-      const sy0 = Math.sin(yaw);
+      const cyaw = Math.cos(yaw);
+      const syaw = Math.sin(yaw);
       const cp = Math.cos(pitch);
       const sp = Math.sin(pitch);
       const ca = Math.cos(angle);
@@ -383,306 +322,201 @@ export function HelixCanvas() {
         [0, 1, 0],
         [0, 0, 1],
       ].forEach(([x0, y0, z0], col) => {
-        const x1 = x0 * cy0 + z0 * sy0;
-        const z1 = -x0 * sy0 + z0 * cy0;
+        const x1 = x0 * cyaw + z0 * syaw;
+        const z1 = -x0 * syaw + z0 * cyaw;
         const y2 = y0 * cp - z1 * sp;
         const z2 = y0 * sp + z1 * cp;
         m[col] = x1 * ca - y2 * sa;
         m[3 + col] = x1 * sa + y2 * ca;
         m[6 + col] = z2;
       });
-      // Light from the upper left, toward the viewer.
-      const lx = -0.42;
-      const ly = -0.56;
-      const lz = 0.71;
 
       const dTheta = (-2 * Math.PI) / PAIRS_PER_TURN;
-      const step = length / (PAIRS - 1);
-      const frameData = new Float32Array(12);
-
-      /** Center, radial, binormal and tangent vectors of a strand, in view space. */
-      function frameAt(s: number, offset: number, out: Float32Array) {
-        const u = s / (PAIRS - 1);
-        const theta = dTheta * s + phase + dial.value + offset;
-        const c = Math.cos(theta);
-        const n = Math.sin(theta);
-        const bend = Math.sin(u * Math.PI * 1.25 + time * 0.3) * radius * 0.18;
-        const x = (u - 0.5) * length;
-        const y = radius * c + bend;
-        const z = radius * n;
-        let tx = step;
-        let ty = -radius * n * dTheta;
-        let tz = radius * c * dTheta;
-        const tl = Math.hypot(tx, ty, tz);
-        tx /= tl;
-        ty /= tl;
-        tz /= tl;
-        const bx = ty * n - tz * c;
-        const by = -tx * n;
-        const bz = tx * c;
-        const vectors = [x, y, z, 0, c, n, bx, by, bz, tx, ty, tz];
-        for (let v = 0; v < 4; v++) {
-          const a = vectors[v * 3];
-          const b = vectors[v * 3 + 1];
-          const d = vectors[v * 3 + 2];
-          out[v * 3] = m[0] * a + m[1] * b + m[2] * d;
-          out[v * 3 + 1] = m[3] * a + m[4] * b + m[5] * d;
-          out[v * 3 + 2] = m[6] * a + m[7] * b + m[8] * d;
-        }
-        return out;
-      }
-
-      items = 0;
-      const fogLow = palette.fog[0];
-      const fogRange = palette.fog[1] - palette.fog[0];
-      const push = (
-        type: number,
-        x: number,
-        y: number,
-        z: number,
-        s: number,
-        a: number,
-        index: number,
-        x2 = 0,
-        y2 = 0,
-      ) => {
-        const i = items++;
-        kind[i] = type;
-        px[i] = x;
-        py[i] = y;
-        qx[i] = x2;
-        qy[i] = y2;
-        size[i] = s;
-        alpha[i] = a;
-        sprite[i] = index;
-        bucket[i] = clamp(
-          Math.floor(((z / maxDepth + 1) / 2) * BUCKETS),
-          0,
-          BUCKETS - 1,
-        );
-      };
-      const shade = (nx: number, ny: number, nz: number) =>
-        clamp(0.2 + 0.8 * Math.max(0, nx * lx + ny * ly + nz * lz));
-
-      const margin = radius * 1.6;
-      const centers = [
-        new Float32Array(model.slices * 3),
-        new Float32Array(model.slices * 3),
-      ];
-
       for (let st = 0; st < 2; st++) {
         const offset = st ? GROOVE : 0;
-        const atoms = model.strands[st];
-        const store = centers[st];
-        let prevX = 0;
-        let prevY = 0;
-        let prevOk = false;
-        for (let k = 0; k < model.slices; k++) {
-          const s = k / model.slicesPerPair;
+        for (let k = 0; k < SEGMENTS; k++) {
+          const s = k / SEGMENTS_PER_PAIR;
           const u = s / (PAIRS - 1);
-          const shown = clamp((front - u) / 0.05);
-          const f = frameAt(s, offset, frameData);
-          const scale = focal / (focal - f[2]);
-          const sx = cx + f[0] * scale;
-          const sy = cy + f[1] * scale;
-          store[k * 3] = sx;
-          store[k * 3 + 1] = sy;
-          store[k * 3 + 2] = f[2];
-          const onScreen =
-            sx > -margin &&
-            sx < width + margin &&
-            sy > -margin &&
-            sy < height + margin;
-          if (!shown || !onScreen) {
-            prevOk = false;
-            continue;
-          }
-          const depth = clamp((f[2] / (radius + tube) + 1) / 2);
-          const fog = fogLow + fogRange * depth;
-          // Solid core so the tube reads as one continuous strand.
-          if (prevOk)
-            push(
-              1,
-              prevX,
-              prevY,
-              f[2] - tube * 0.2,
-              tube * 1.7 * scale,
-              fog * shown,
-              Math.round(depth * 11),
-              sx,
-              sy,
-            );
-          prevX = sx;
-          prevY = sy;
-          prevOk = true;
-          for (let j = 0; j < model.ring; j++) {
-            const i = k * model.ring + j;
-            const c = Math.cos(atoms.phi[i]);
-            const n = Math.sin(atoms.phi[i]);
-            const nx = c * f[3] + n * f[6];
-            const ny = c * f[4] + n * f[7];
-            const nz = c * f[5] + n * f[8];
-            if (nz < -0.12) continue; // hidden behind the core and front atoms
-            const lift = tube * atoms.lift[i];
-            const ax = f[0] + nx * lift;
-            const ay = f[1] + ny * lift;
-            const az = f[2] + nz * lift;
-            const as = focal / (focal - az);
-            const level = Math.round(shade(nx, ny, nz) * (LEVELS - 1));
-            push(
-              0,
-              cx + ax * as,
-              cy + ay * as,
-              az,
-              atomRadius * 2 * atoms.size[i] * as * (0.35 + 0.65 * shown),
-              fog * shown,
-              atoms.color[i] * LEVELS + level,
-            );
-          }
+          const theta = dTheta * s + phase + dial.value + offset;
+          const n = Math.sin(theta);
+          const bend =
+            Math.sin(u * Math.PI * 1.25 + time * 0.3) * radius * 0.18;
+          const lx = (u - 0.5) * length;
+          const ly = radius * Math.cos(theta) + bend;
+          const lz = radius * n;
+          const x = m[0] * lx + m[1] * ly + m[2] * lz;
+          const y = m[3] * lx + m[4] * ly + m[5] * lz;
+          const z = m[6] * lx + m[7] * ly + m[8] * lz;
+          const scale = focal / (focal - z);
+          sx[st][k] = cx + x * scale;
+          sy[st][k] = cy + y * scale;
+          sz[st][k] = z;
+          sd[st][k] = (n + 1) / 2;
+          ss[st][k] = scale;
         }
       }
 
-      // Base pairs: bead chains that zip from both strands toward the middle.
+      const fogLow = palette.fog[0];
+      const fogRange = palette.fog[1] - palette.fog[0];
+      const margin = radius * 1.5;
+      let items = 0;
+
+      // Backbone segments, oriented along the strand on screen.
+      for (let st = 0; st < 2; st++) {
+        for (let k = 0; k < SEGMENTS; k++) {
+          const u = k / (SEGMENTS - 1);
+          const shown = clamp((front - u) / 0.05);
+          const x = sx[st][k];
+          const y = sy[st][k];
+          if (
+            !shown ||
+            x < -margin ||
+            x > width + margin ||
+            y < -margin ||
+            y > height + margin
+          )
+            continue;
+          const prev = Math.max(0, k - 1);
+          const next = Math.min(SEGMENTS - 1, k + 1);
+          const i = items++;
+          const local = sd[st][k];
+          kind[i] = 0;
+          ax[i] = x;
+          ay[i] = y;
+          bx[i] = Math.atan2(
+            sy[st][next] - sy[st][prev],
+            sx[st][next] - sx[st][prev],
+          );
+          depth[i] = sz[st][k];
+          size[i] = 2 * tube * ss[st][k] * (0.4 + 0.6 * shown);
+          alpha[i] = (fogLow + fogRange * local) * shown;
+          tone[i] =
+            Math.round(u * (HUES - 1)) * LEVELS +
+            Math.round(local * (LEVELS - 1));
+        }
+      }
+
+      // Base pairs: rounded bars from each strand to a small central gap.
       for (let p = 0; p < PAIRS; p++) {
         const u = p / (PAIRS - 1);
         const zip = clamp((front - 0.08 - u) / 0.12);
         if (!zip) continue;
-        const k = p * model.slicesPerPair;
-        const ax = centers[0][k * 3];
-        const ay = centers[0][k * 3 + 1];
-        const az = centers[0][k * 3 + 2];
-        const bx = centers[1][k * 3];
-        const by = centers[1][k * 3 + 1];
-        const bz = centers[1][k * 3 + 2];
+        const k = p * SEGMENTS_PER_PAIR;
+        const x0 = sx[0][k];
+        const y0 = sy[0][k];
+        const x1 = sx[1][k];
+        const y1 = sy[1][k];
         if (
-          Math.max(ax, bx) < -margin ||
-          Math.min(ax, bx) > width + margin ||
-          Math.max(ay, by) < -margin ||
-          Math.min(ay, by) > height + margin
+          Math.max(x0, x1) < -margin ||
+          Math.min(x0, x1) > width + margin ||
+          Math.max(y0, y1) < -margin ||
+          Math.min(y0, y1) > height + margin
         )
           continue;
-        const letter = SEQUENCE[p % SEQUENCE.length];
-        const halves = [baseColor[letter], baseColor[COMPLEMENT[letter]]];
-        const beads = model.rungBeads;
-        for (let b = 0; b < beads; b++) {
-          const t = 0.1 + (0.8 * b) / (beads - 1);
-          const reach = t < 0.5 ? t / 0.5 : (1 - t) / 0.5;
-          if (1 - reach > zip) continue;
-          const bead = model.rung[p * beads + b];
-          const x = ax + (bx - ax) * t;
-          const y = ay + (by - ay) * t + bead.wobble * tube * 0.25;
-          const z = az + (bz - az) * t;
-          const depth = clamp((z / (radius + tube) + 1) / 2);
-          const level = Math.round((0.5 + 0.35 * depth) * (LEVELS - 1));
-          push(
-            0,
-            x,
-            y,
-            z - tube * 0.5,
-            tube * 0.78 * bead.size * (focal / (focal - z)),
-            fogLow + fogRange * depth,
-            halves[t < 0.5 ? 0 : 1] * LEVELS + level,
-          );
+        const mx = (x0 + x1) / 2;
+        const my = (y0 + y1) / 2;
+        const span = Math.hypot(x1 - x0, y1 - y0) / 2;
+        const scale = (ss[0][k] + ss[1][k]) / 2;
+        const gap = Math.min(0.4, (tube * 0.32 * scale) / Math.max(span, 1));
+        const zMid = (sz[0][k] + sz[1][k]) / 2;
+        const hue = Math.round(u * (HUES - 1));
+        for (let st = 0; st < 2; st++) {
+          const x = st ? x1 : x0;
+          const y = st ? y1 : y0;
+          const reach = (1 - gap) * zip;
+          const local = (sd[st][k] + 0.5) / 2;
+          const i = items++;
+          kind[i] = 1;
+          ax[i] = x;
+          ay[i] = y;
+          bx[i] = x + (mx - x) * reach;
+          by[i] = y + (my - y) * reach;
+          depth[i] = (sz[st][k] + zMid) / 2 - tube * 0.4;
+          size[i] = tube * 0.74 * scale;
+          alpha[i] = fogLow + fogRange * local;
+          tone[i] =
+            Math.min(HUES - 1, hue + st) * LEVELS +
+            Math.round(local * (LEVELS - 1));
         }
       }
 
-      // Protein-like clusters bound to the backbone.
-      for (const cluster of model.clusters) {
-        const u = cluster.slice / (PAIRS - 1);
-        const shown = clamp((front - u) / 0.08);
-        if (!shown) continue;
-        const f = frameAt(
-          cluster.slice,
-          cluster.strand ? GROOVE : 0,
-          frameData,
-        );
-        const reach = radius * 0.3;
-        const ox = f[0] + f[3] * (tube + reach * 0.7);
-        const oy = f[1] + f[4] * (tube + reach * 0.7);
-        const oz = f[2] + f[5] * (tube + reach * 0.7);
-        for (const atom of cluster.atoms) {
-          const nx = f[3] * atom.r + f[6] * atom.b + f[9] * atom.t;
-          const ny = f[4] * atom.r + f[7] * atom.b + f[10] * atom.t;
-          const nz = f[5] * atom.r + f[8] * atom.b + f[11] * atom.t;
-          const x = ox + nx * reach;
-          const y = oy + ny * reach;
-          const z = oz + nz * reach;
-          const scale = focal / (focal - z);
-          const depth = clamp((z / maxDepth + 1) / 2);
-          const level = Math.round(shade(nx, ny, nz) * (LEVELS - 1));
-          push(
-            0,
-            cx + x * scale,
-            cy + y * scale,
-            z,
-            atomRadius * 2.1 * atom.size * scale * shown,
-            (fogLow + fogRange * depth) * shown,
-            atom.color * LEVELS + level,
-          );
-        }
-      }
+      order.length = items;
+      for (let i = 0; i < items; i++) order[i] = i;
+      order.sort((a, b) => depth[a] - depth[b]);
 
-      // Counting sort by depth bucket, then draw back to front.
-      counts.fill(0);
-      for (let i = 0; i < items; i++) counts[bucket[i] + 1]++;
-      for (let b = 1; b <= BUCKETS; b++) counts[b] += counts[b - 1];
-      for (let i = 0; i < items; i++) order[counts[bucket[i]]++] = i;
       ctx!.lineCap = "round";
-      const atlas = sprites.atoms;
-      // Fog follows depth, so in depth order the quantized alpha rarely
-      // changes; skipping redundant state changes keeps thousands of draws cheap.
-      let currentAlpha = -1;
-      let currentStroke = -1;
-      for (let o = 0; o < items; o++) {
-        const i = order[o];
-        const a = Math.round(alpha[i] * 32) / 32;
-        if (a !== currentAlpha) {
-          ctx!.globalAlpha = a;
-          currentAlpha = a;
-        }
-        if (kind[i] === 1) {
-          if (sprite[i] !== currentStroke) {
-            ctx!.strokeStyle = sprites.tube[sprite[i]];
-            currentStroke = sprite[i];
-          }
-          ctx!.lineWidth = size[i];
-          ctx!.beginPath();
-          ctx!.moveTo(px[i], py[i]);
-          ctx!.lineTo(qx[i], qy[i]);
-          ctx!.stroke();
-        } else {
-          const index = sprite[i];
-          const s = size[i];
+      const atlas = sprites.atlas;
+      let rotated = false;
+      for (const i of order) {
+        if (kind[i] === 0) {
+          const c = Math.cos(bx[i]) * ratio;
+          const s = Math.sin(bx[i]) * ratio;
+          const d = size[i];
+          const level = tone[i] % LEVELS;
+          const hue = (tone[i] / LEVELS) | 0;
+          ctx!.globalAlpha = alpha[i];
+          ctx!.setTransform(c, s, -s, c, ax[i] * ratio, ay[i] * ratio);
           ctx!.drawImage(
             atlas,
-            (index % LEVELS) * CELL,
-            ((index / LEVELS) | 0) * CELL,
+            level * CELL,
+            hue * CELL,
             CELL,
             CELL,
-            px[i] - s / 2,
-            py[i] - s / 2,
-            s,
-            s,
+            -d * 0.46,
+            -d / 2,
+            d * 0.92,
+            d,
           );
+          rotated = true;
+          continue;
         }
+        if (rotated) {
+          ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+          rotated = false;
+        }
+        const w = size[i];
+        const dx = bx[i] - ax[i];
+        const dy = by[i] - ay[i];
+        const len = Math.hypot(dx, dy) || 1;
+        // Offset the gloss toward the top of the screen.
+        let nx = -dy / len;
+        let ny = dx / len;
+        if (ny > 0) {
+          nx = -nx;
+          ny = -ny;
+        }
+        ctx!.globalAlpha = alpha[i];
+        ctx!.strokeStyle = sprites.rung[tone[i]];
+        ctx!.lineWidth = w;
+        ctx!.beginPath();
+        ctx!.moveTo(ax[i], ay[i]);
+        ctx!.lineTo(bx[i], by[i]);
+        ctx!.stroke();
+        ctx!.globalAlpha = alpha[i] * 0.6;
+        ctx!.strokeStyle = sprites.rungGloss[tone[i]];
+        ctx!.lineWidth = w * 0.3;
+        ctx!.beginPath();
+        ctx!.moveTo(ax[i] + nx * w * 0.2, ay[i] + ny * w * 0.2);
+        ctx!.lineTo(bx[i] + nx * w * 0.2, by[i] + ny * w * 0.2);
+        ctx!.stroke();
       }
+      ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx!.globalAlpha = 1;
 
       // The assembly front: a soft spark that travels along the axis once.
       if (front > -0.05 && front < 1.08) {
         const fade = clamp((1.08 - front) / 0.25);
+        const k = Math.round(clamp(front) * (SEGMENTS - 1));
         ctx!.globalCompositeOperation = palette.bloom
           ? "lighter"
           : "source-over";
-        for (const offset of [0, GROOVE]) {
-          const f = frameAt(clamp(front) * (PAIRS - 1), offset, frameData);
-          const scale = focal / (focal - f[2]);
-          const s = radius * 0.9 * scale;
-          ctx!.globalAlpha = (palette.bloom ? 0.8 : 0.4) * fade;
+        ctx!.globalAlpha = (palette.bloom ? 0.8 : 0.4) * fade;
+        for (let st = 0; st < 2; st++) {
+          const s = radius * 0.9 * ss[st][k];
           ctx!.drawImage(
             sprites.spark,
-            cx + f[0] * scale - s / 2,
-            cy + f[1] * scale - s / 2,
+            sx[st][k] - s / 2,
+            sy[st][k] - s / 2,
             s,
             s,
           );
@@ -712,8 +546,35 @@ export function HelixCanvas() {
       ctx!.globalCompositeOperation = "destination-over";
       const arrive = easeOut(progress);
 
+      // Vesicle-like droplets drifting along the helix.
+      for (const bubble of scene.bubbles) {
+        const along = (bubble.u - 0.5) * length * 0.92;
+        const across =
+          bubble.side * radius * bubble.offset +
+          Math.sin(time * 0.4 + bubble.wobble) * radius * 0.16;
+        const x = cx + along * ca - across * sa;
+        const y = cy + along * sa + across * ca;
+        const r = radius * bubble.size;
+        if (x < -r || x > width + r || y < -r || y > height + r) continue;
+        const turn = bubble.turn + time * bubble.spin;
+        const c = Math.cos(turn) * ratio;
+        const s = Math.sin(turn) * ratio;
+        const ry = bubble.squash;
+        ctx!.globalAlpha = bubble.alpha * arrive;
+        ctx!.setTransform(
+          c * r,
+          s * r,
+          -s * r * ry,
+          c * r * ry,
+          x * ratio,
+          y * ratio,
+        );
+        ctx!.drawImage(sprites.bubble, -1, -1, 2, 2);
+      }
+      ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+
       ctx!.fillStyle = `rgb(${palette.particle})`;
-      for (const p of model.particles) {
+      for (const p of scene.particles) {
         const x = (p.x + pointer.x * p.z * 0.012) * width;
         const y = p.y * height;
         ctx!.globalAlpha =
@@ -723,56 +584,6 @@ export function HelixCanvas() {
         ctx!.beginPath();
         ctx!.arc(x, y, 0.5 + 1.2 * p.z, 0, Math.PI * 2);
         ctx!.fill();
-      }
-
-      // Faint ball-and-stick molecules drifting in the field.
-      ctx!.lineWidth = 1;
-      ctx!.strokeStyle = `rgb(${palette.molecule})`;
-      ctx!.fillStyle = `rgb(${palette.molecule})`;
-      molecules.forEach((molecule, index) => {
-        const unit = Math.min(width, height) * 0.03 * molecule.scale;
-        const spin = molecule.spin + time * 0.05 * (index % 2 ? -1 : 1);
-        const ox = molecule.x * width + Math.sin(time * 0.2 + index) * 6;
-        const oy = molecule.y * height + Math.cos(time * 0.17 + index) * 6;
-        const points = moleculeNodes.map(([x, y]) => [
-          ox + (x * Math.cos(spin) - y * Math.sin(spin)) * unit,
-          oy + (x * Math.sin(spin) + y * Math.cos(spin)) * unit,
-        ]);
-        ctx!.globalAlpha = 0.2 * arrive;
-        ctx!.beginPath();
-        for (const [a, b] of moleculeBonds) {
-          ctx!.moveTo(points[a][0], points[a][1]);
-          ctx!.lineTo(points[b][0], points[b][1]);
-        }
-        ctx!.stroke();
-        ctx!.globalAlpha = 0.32 * arrive;
-        points.forEach(([x, y], node) => {
-          ctx!.beginPath();
-          ctx!.arc(x, y, unit * (node === 2 ? 0.32 : 0.2), 0, Math.PI * 2);
-          ctx!.fill();
-        });
-      });
-
-      // A dotted wave surface along the lower edge.
-      ctx!.fillStyle = `rgb(${palette.wave})`;
-      const rows = 16;
-      const columns = Math.round(width / 9);
-      for (let r = 0; r < rows; r++) {
-        const depth = r / (rows - 1);
-        const base = height * (0.74 + depth * 0.24);
-        const amplitude = height * (0.035 + depth * 0.03);
-        for (let c = 0; c < columns; c++) {
-          const x = (c / (columns - 1)) * width;
-          const reach = clamp((x / width - 0.18) / 0.5);
-          if (!reach) continue;
-          const y =
-            base +
-            Math.sin(c * 0.11 + r * 0.45 + time * 0.35) * amplitude +
-            Math.sin(c * 0.037 - time * 0.2) * amplitude * 0.8;
-          ctx!.globalAlpha = (0.08 + 0.2 * depth) * reach * arrive;
-          const dot = 0.8 + depth * 1.1;
-          ctx!.fillRect(x, y, dot, dot);
-        }
       }
 
       // A soft field of light along the helix axis.
@@ -804,15 +615,19 @@ export function HelixCanvas() {
       pointer.x += (pointer.tx - pointer.x) * 0.05;
       pointer.y += (pointer.ty - pointer.y) * 0.05;
       dial.value += (dial.target - dial.value) * 0.08;
-      for (const p of model.particles) {
+      for (const bubble of scene.bubbles) {
+        bubble.u += (bubble.speed * delta) / 1000;
+        if (bubble.u > 1.04) bubble.u = -0.04;
+      }
+      for (const p of scene.particles) {
         p.y -= (p.speed * p.z * delta) / 1000;
         if (p.y < -0.03) p.y = 1.03;
       }
       const nextTheme =
         document.documentElement.dataset.theme === "light" ? "light" : "dark";
       if (nextTheme !== theme) applyTheme(nextTheme);
-      // Full frame rate while assembling; about 24 fps once settled.
-      if (intro < 1 || now - lastDraw > 40) {
+      // Full frame rate while assembling; about 30 fps once settled.
+      if (intro < 1 || now - lastDraw > 31) {
         lastDraw = now;
         render();
       }
