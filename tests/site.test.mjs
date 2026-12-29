@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { test } from "node:test";
-import { runInNewContext } from "node:vm";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -115,37 +114,52 @@ test("the synthetic assay preview aligns by specimen and keeps both unmatched sa
   );
 });
 
-test("homepage artwork and social sharing metadata use local production assets", () => {
-  assert.match(home, /class="hero-art"[^>]*alt=""/);
+test("homepage visuals are drawn in code and sharing metadata uses local assets", () => {
   assert.match(
     home,
-    /class="flagship-art"[^>]*data-artwork-theme="dark"[^>]*alt="Conceptual artwork of a processor with a neural-network brain symbol/,
+    /<canvas class="helix-canvas" aria-hidden="true"><\/canvas>/,
   );
+  assert.match(home, /<figure class="skills-visual">/);
+  const diagrams = [
+    ...home.matchAll(
+      /<svg [^>]*class="skills-diagram skills-diagram-(?:wide|narrow)"[^>]*>[\s\S]*?<\/svg>/g,
+    ),
+  ].map(([diagram]) => diagram);
+  assert.equal(diagrams.length, 2);
+  const ids = new Set();
+  for (const diagram of diagrams) {
+    assert.match(diagram, /How Bioinformatics Agent Skills works/);
+    const diagramIds = [...diagram.matchAll(/\sid="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    for (const id of diagramIds) {
+      assert.ok(!ids.has(id), "duplicate SVG ID " + id);
+      ids.add(id);
+    }
+    for (const [, reference] of diagram.matchAll(
+      /url\(#([^)]+)\)|aria-(?:labelledby|describedby)="([^"]+)"/g,
+    ))
+      if (reference) assert.ok(diagramIds.includes(reference), reference);
+    for (const skill of [
+      "RNA-seq",
+      "Metabolic models",
+      "Multi-omics",
+      "Single-cell",
+      "Enrichment",
+      "Public data",
+      "File formats",
+    ])
+      assert.ok(diagram.includes(">" + skill + "</text>"), skill);
+  }
+  assert.match(home, /Concept diagram · outcomes are illustrative/);
   assert.doesNotMatch(
     home,
-    /helix-binary|agent-skills-960\.webp|art-dna|hero-bioinformatics-dna-|agent-skills-sci-fi-/,
+    /hero-art|flagship-art|hero-dna-|agent-skills-refined|agent-skills-neural|helix-binary|agent-skills-960\.webp|art-dna|hero-bioinformatics-dna-|agent-skills-sci-fi-/,
   );
   assert.match(
     home,
     /<h2 class="studies-heading" id="studies-title">Selected research<\/h2>/,
   );
-  const { approvedDarkArtwork } = JSON.parse(
-    read("dist/artwork/provenance.json"),
-  );
-  assert.deepEqual(
-    approvedDarkArtwork.map(({ name }) => name),
-    ["hero-dna-refined", "agent-skills-refined"],
-  );
-  for (const { derivatives } of approvedDarkArtwork) {
-    for (const name of derivatives) {
-      const path = `artwork/${name}`;
-      assert.ok(home.includes(`/${path}`), path);
-      assert.equal(
-        readFileSync(new URL("dist/" + path, root)).toString("ascii", 8, 12),
-        "WEBP",
-      );
-    }
-  }
   const image = "https://abhignanvajjala.vercel.app/og-portfolio-v2.png";
   for (const [attribute, field, value] of [
     ["property", "og:image", image],
@@ -166,61 +180,18 @@ test("homepage artwork and social sharing metadata use local production assets",
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
 });
 
-test("the prerender preloads only the selected responsive hero artwork", () => {
-  const preload = home.match(
-    /<script data-preload="hero-artwork">([\s\S]*?)<\/script>/,
-  )?.[1];
-  assert.ok(preload);
-  assert.ok(
-    home.indexOf('localStorage.getItem("portfolio-theme")') <
-      home.indexOf(preload),
-  );
+test("the hero nameplate prerenders as text and no page preloads hero artwork", () => {
   assert.match(
     home,
-    /<picture data-artwork-theme="light"><source media="\(max-width: 650px\)"[^>]*hero-dna-mobile-384\.webp/,
+    /<h1 id="cover-name"><span class="name-line">Abhignan<\/span> <span class="name-line name-last">Vajjala<\/span><\/h1>/,
   );
-  for (const [theme, width, name] of [
-    ["dark", 390, "dark/hero-dna-refined"],
-    ["dark", 1440, "dark/hero-dna-refined"],
-    ["light", 650, "hero-dna-mobile"],
-    ["light", 651, "hero-dna-desktop"],
-  ]) {
-    const requests = [];
-    runInNewContext(preload, {
-      matchMedia(query) {
-        assert.equal(query, "(max-width: 650px)");
-        return { matches: width <= 650 };
-      },
-      document: {
-        documentElement: { dataset: { theme } },
-        createElement: () => ({ imageSrcset: "" }),
-        head: { append: (link) => requests.push(link) },
-      },
-    });
-    assert.equal(requests.length, 1);
-    const [image] = requests;
-    assert.equal(image.rel, "preload");
-    assert.equal(image.as, "image");
-    assert.equal(image.fetchPriority, "high");
-    assert.ok(
-      image.imageSrcset
-        .split(", ")
-        .every((candidate) => candidate.includes(`${name}-`)),
-    );
-    assert.ok(
-      home
-        .match(/<(?:img|source)\b[^>]*>/g)
-        .some(
-          (tag) =>
-            tag.includes(`srcSet="${image.imageSrcset}"`) &&
-            tag.includes(`sizes="${image.imageSizes}"`),
-        ),
-    );
-  }
-  for (const slug of routes)
+  for (const page of [
+    home,
+    ...routes.map((slug) => read(`dist/projects/${slug}.html`)),
+  ])
     assert.doesNotMatch(
-      read(`dist/projects/${slug}.html`),
-      /data-preload="hero-artwork"/,
+      page,
+      /data-preload="hero-artwork"|hero-artwork-preload/,
     );
 });
 
@@ -232,9 +203,10 @@ test("the approved light artwork ships in each corresponding prerender", () => {
     approvedLightArtwork.map(({ attachment }) => attachment),
     [1, 2, 3, 5, 6],
   );
-  for (const { derivatives } of approvedLightArtwork) {
+  for (const { attachment, derivatives } of approvedLightArtwork) {
     for (const name of derivatives) {
-      assert.ok(home.includes(`/artwork/${name}`), name);
+      // Attachments 1–3 (hero and flagship) were replaced by code-drawn visuals.
+      assert.equal(home.includes(`/artwork/${name}`), attachment >= 5, name);
       assert.equal(
         readFileSync(new URL(`dist/artwork/${name}`, root)).toString(
           "ascii",
@@ -245,10 +217,6 @@ test("the approved light artwork ships in each corresponding prerender", () => {
       );
     }
   }
-  assert.match(
-    home,
-    /alt="Conceptual artwork of a processor with a neural-network brain symbol/,
-  );
   assert.match(
     read("dist/projects/exo-target.html"),
     /<img[^>]+srcSet="\/artwork\/light\/extracellular-vesicles-320\.webp[^>]+data-artwork-theme="light"/,

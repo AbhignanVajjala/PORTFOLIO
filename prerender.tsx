@@ -2,7 +2,6 @@ import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import type { Plugin } from "vite";
 import { AppRoutes } from "./src/App";
-import { heroArtwork } from "./src/artwork";
 import { publicRoutes, siteMetadata, siteUrl } from "./src/seo";
 
 function escapeHtml(value: string) {
@@ -24,10 +23,9 @@ function addMetadata(html: string, path: string) {
     () => `<title>${escapeHtml(title)}</title>`,
   );
   return titledHtml.replace("<!--page-metadata-->", () =>
-    [
-      ...elements,
-      '<meta property="og:type" content="website" />',
-    ].join("\n    "),
+    [...elements, '<meta property="og:type" content="website" />'].join(
+      "\n    ",
+    ),
   );
 }
 
@@ -37,29 +35,11 @@ function renderPage(html: string, path: string) {
       <AppRoutes />
     </StaticRouter>,
   );
-  return addMetadata(html, path)
-    .replace("<!--hero-artwork-preload-->", () =>
-      path === "/" ? preloadHero : "",
-    )
-    .replace('<div id="root"></div>', () => `<div id="root">${content}</div>`);
+  return addMetadata(html, path).replace(
+    '<div id="root"></div>',
+    () => `<div id="root">${content}</div>`,
+  );
 }
-
-// Prioritize the single visible hero image without requesting the hidden theme.
-const preloadHero = `<script data-preload="hero-artwork">
-      (() => {
-        const { dark, lightDesktop, lightMobile, mobileMedia } = ${JSON.stringify(heroArtwork)};
-        const light = document.documentElement.dataset.theme === "light";
-        const source = light ? (matchMedia(mobileMedia).matches ? lightMobile : lightDesktop) : dark;
-        const link = document.createElement("link");
-        if (!("imageSrcset" in link)) return;
-        link.rel = "preload";
-        link.as = "image";
-        link.fetchPriority = "high";
-        link.imageSrcset = source.srcSet;
-        link.imageSizes = source.sizes;
-        document.head.append(link);
-      })();
-    </script>`;
 
 export function prerenderPortfolio(): Plugin {
   return {

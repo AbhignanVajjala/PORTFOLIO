@@ -94,7 +94,10 @@
 }
 
 :root[data-theme="light"] .site-header {
-  background: var(--surface);
+  background: rgb(255 255 255 / 82%);
+}
+:root[data-theme="light"] .site-header::before {
+  box-shadow: none;
 }
 :root[data-theme="light"] .site-header::after {
   background: var(--border-subtle);
@@ -131,16 +134,48 @@
     var(--bg-primary) 73%
   );
 }
-:root[data-theme="light"] .hero-art {
-  width: min(76vw, 1400px);
-  object-position: right 44%;
-  mask-image:
-    linear-gradient(90deg, transparent 20%, rgb(0 0 0 / 30%) 38%, #000 61%),
-    linear-gradient(0deg, transparent, #000 18%);
+:root[data-theme="light"] .home-cover::after {
+  background: linear-gradient(
+    100deg,
+    transparent 38%,
+    rgb(255 255 255 / 26%) 49%,
+    rgb(255 255 255 / 36%) 50%,
+    transparent 62%
+  );
+  background-size: 260% 100%;
 }
-:root[data-theme="light"] #cover-name span,
+:root[data-theme="light"] #cover-name .name-last,
 :root[data-theme="light"] .studies-heading {
   text-shadow: none;
+}
+:root[data-theme="light"] .skills-visual {
+  --sk-chip: #fff;
+  --sk-chip-line: #b9cfe2;
+  --sk-chip-active: #1d7fd6;
+  --sk-text: #102638;
+  --sk-muted: #4d687c;
+  --sk-wire: #a9c4da;
+  --sk-pulse: #0f6cc4;
+  --sk-accent: #0755a0;
+  --sk-warn: #a35a00;
+  --sk-field: #5aaae8;
+  --sk-core-hi: #ffffff;
+  --sk-core-mid: #8fd0f7;
+  --sk-core-lo: #2a7fc6;
+  --sk-glow: none;
+}
+:root[data-theme="light"] .sk-core {
+  filter: drop-shadow(0 6px 14px rgb(16 92 160 / 28%));
+}
+:root[data-theme="light"] .sk-chip-box,
+:root[data-theme="light"] .sk-check-box {
+  filter: drop-shadow(0 1px 2px rgb(16 60 100 / 10%));
+}
+:root[data-theme="light"] .folio-action:is(:hover, :focus-visible) {
+  box-shadow: 0 6px 18px rgb(8 60 112 / 28%);
+}
+:root[data-theme="light"] .practice li a::before {
+  background: linear-gradient(90deg, rgb(36 108 170 / 10%), transparent 80%);
 }
 :root[data-theme="light"] .cover-availability {
   color: var(--text-secondary);
@@ -161,11 +196,6 @@
     radial-gradient(ellipse at 72% 58%, #edf5fe, transparent 72%),
     var(--surface);
   border-color: var(--border-subtle);
-}
-:root[data-theme="light"] .flagship-art {
-  mask-image:
-    linear-gradient(90deg, transparent, #000 22%, #000 89%, transparent),
-    linear-gradient(0deg, transparent, #000 15%, #000 84%, transparent);
 }
 :root[data-theme="light"] .home-studies .studies-heading {
   border-color: var(--border-subtle);
@@ -359,24 +389,6 @@
   background: var(--control-border);
 }
 
-@media (650px < width < 1100px) {
-  :root[data-theme="light"] .hero-art {
-    height: calc(100% - 44px);
-    mask-image:
-      linear-gradient(90deg, transparent 27%, rgb(0 0 0 / 22%) 48%, #000 72%),
-      linear-gradient(0deg, transparent, #000 21%);
-  }
-}
-@media (max-width: 650px) {
-  :root[data-theme="light"] .hero-art {
-    width: 70vw;
-    height: clamp(195px, 57vw, 320px);
-    object-position: right 20%;
-    mask-image:
-      linear-gradient(90deg, transparent 5%, rgb(0 0 0 / 18%) 38%, #000 69%),
-      linear-gradient(0deg, transparent, #000 46%);
-  }
-}
 @media (min-width: 1100px) {
   :root[data-theme="light"] .about-note {
     display: grid;

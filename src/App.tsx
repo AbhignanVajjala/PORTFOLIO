@@ -16,6 +16,7 @@ import { externalProps } from "./ProjectPresentation";
 
 import { Home } from "./Home";
 import { ThemeToggle } from "./ThemeToggle";
+import { ScrollReveal } from "./Visuals";
 
 function ScrollManager() {
   const { key, hash } = useLocation();
@@ -355,6 +356,7 @@ export function AppRoutes() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
+      <ScrollReveal />
     </>
   );
 }

@@ -9,9 +9,8 @@ import {
 import { Link } from "react-router-dom";
 import { BiologicalArtwork } from "./BiologicalArtwork";
 import { FluxVisual } from "./FluxVisual";
-import { HelixScene } from "./HelixScene";
-import { Reveal } from "./Visuals";
-import { darkFlagshipArtwork, lightArtwork } from "./artwork";
+import { HelixCanvas } from "./HelixCanvas";
+import { SkillsDiagram } from "./SkillsDiagram";
 import {
   conferences,
   person,
@@ -25,10 +24,6 @@ import results from "./research-results.json";
 const skills = projects["bioinformatics-agent-skills"];
 const exo = projects["exo-target"];
 const flux = projects.fluxnova;
-const flagshipArtworkSizes =
-  "(max-width: 650px) 96vw, (max-width: 1450px) 57vw, 800px";
-const flagshipArtworkDescription =
-  "Conceptual artwork of a processor with a neural-network brain symbol, surrounded by DNA and scientific motifs";
 
 function Introduction() {
   return (
@@ -38,14 +33,15 @@ function Introduction() {
       tabIndex={-1}
       aria-labelledby="cover-name"
     >
-      <HelixScene />
+      <HelixCanvas />
       <div className="wrap cover-spread">
         <div className="cover-nameplate">
           <p className="folio-label">
             Biotechnology undergraduate <span>Hyderabad, India</span>
           </p>
           <h1 id="cover-name">
-            Abhignan <span>Vajjala</span>
+            <span className="name-line">Abhignan</span>{" "}
+            <span className="name-line name-last">Vajjala</span>
           </h1>
         </div>
         <div className="cover-intro">
@@ -105,26 +101,7 @@ function Flagship() {
               </a>
             </div>
           </div>
-          <Reveal>
-            <img
-              className="flagship-art"
-              data-artwork-theme="dark"
-              {...darkFlagshipArtwork}
-              sizes={flagshipArtworkSizes}
-              loading="lazy"
-              decoding="async"
-              alt={flagshipArtworkDescription}
-            />
-            <img
-              className="flagship-art"
-              data-artwork-theme="light"
-              {...lightArtwork.flagship}
-              sizes={flagshipArtworkSizes}
-              loading="lazy"
-              decoding="async"
-              alt={flagshipArtworkDescription}
-            />
-          </Reveal>
+          <SkillsDiagram />
         </div>
       </div>
     </section>
@@ -161,12 +138,12 @@ function SelectedResearch() {
         Selected research
       </h2>
       <article className="exo-spread">
-        <Reveal className="exo-specimen">
+        <div className="exo-specimen">
           <BiologicalArtwork
             kind="vesicles"
             displaySizes="(max-width: 600px) 160px, (max-width: 900px) 36vw, 390px"
           />
-        </Reveal>
+        </div>
         <div className="study-text">
           <p className="study-domain">Structural bioinformatics</p>
           <h3>EXO-TARGET</h3>
