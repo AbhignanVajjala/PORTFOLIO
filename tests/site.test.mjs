@@ -259,7 +259,7 @@ test("the approved light artwork ships in each corresponding prerender", () => {
   );
 });
 
-test("all seven academic milestones prerender on the indexable research route in event order", () => {
+test("all eight academic milestones prerender on the indexable research route in event order", () => {
   const dates = [...journey.matchAll(/<time[^>]+dateTime="([^"]+)"/gi)].map(
     (match) => match[1],
   );
@@ -271,6 +271,7 @@ test("all seven academic milestones prerender on the indexable research route in
     "2026-11-02",
     "2026-11-13",
     "2026-11-26",
+    "2026-12-15",
   ]);
   assert.equal(
     (journey.match(/class="status-pill status-abstract-accepted"/g) ?? [])
@@ -283,8 +284,10 @@ test("all seven academic milestones prerender on the indexable research route in
   );
   assert.equal(
     (journey.match(/class="status-pill status-presented"/g) ?? []).length,
-    1,
+    2,
   );
+  assert.match(journey, /iCBIT 2026/);
+  assert.match(journey, /https:\/\/www\.cbit\.ac\.in\/icbit-conference-2026\//);
   assert.match(journey, /Poster abstract accepted/);
   assert.match(journey, /sole member of Team PHOENIX/);
   assert.match(journey, /<title>Research Journey \| Abhignan Vajjala<\/title>/);

@@ -419,6 +419,17 @@ export const conferences: Conference[] = [
     details: "Organised by the Netherlands Society for Extracellular Vesicles.",
     url: "https://www.nlsev.nl/evdelta/wp/nlsev-2026/",
   },
+  {
+    date: "Dec 15–16, 2026",
+    startDate: "2026-12-15",
+    featured: true,
+    title: "iCBIT 2026",
+    venue: "CBIT · Hyderabad, India",
+    status: "Presented",
+    description: "Delivered a paper presentation.",
+    details: "Organised by the Department of Biotechnology, CBIT.",
+    url: "https://www.cbit.ac.in/icbit-conference-2026/",
+  },
 ];
 
 export const toolkit = [
