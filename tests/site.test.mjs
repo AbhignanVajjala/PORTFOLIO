@@ -115,29 +115,36 @@ test("the synthetic assay preview aligns by specimen and keeps both unmatched sa
 });
 
 test("homepage visuals ship locally and sharing metadata uses local assets", () => {
-  // The hero DNA is a decorative, theme-specific portrait artwork.
+  // The hero DNA is a decorative frame loop: a still first frame per theme,
+  // then a canvas that plays every frame of the theme's set.
   const helix = home.match(
-    /<div class="hero-helix" aria-hidden="true">([\s\S]*?)<\/div><\/div>/,
+    /<div class="hero-helix" aria-hidden="true">([\s\S]*?)<\/div>/,
   );
   assert.ok(helix, "hero helix markup");
   for (const theme of ["dark", "light"]) {
     assert.match(
       helix[1],
       new RegExp(
-        `<div class="hero-helix-art hero-helix-${theme}"><img src="/artwork/helix/${theme}-704\\.webp" srcSet="/artwork/helix/${theme}-480\\.webp 480w, /artwork/helix/${theme}-704\\.webp 704w"`,
+        `<img class="hero-helix-${theme}" src="/artwork/helix/${theme}-lg/000\\.webp" srcSet="/artwork/helix/${theme}-sm/000\\.webp 269w, /artwork/helix/${theme}-lg/000\\.webp 458w"`,
       ),
     );
-    for (const width of [480, 704])
-      assert.ok(
-        existsSync(new URL(`dist/artwork/helix/${theme}-${width}.webp`, root)),
-        `${theme}-${width}.webp`,
-      );
+    for (const size of ["lg", "sm"])
+      for (const frame of ["000", "095"])
+        assert.ok(
+          existsSync(
+            new URL(`dist/artwork/helix/${theme}-${size}/${frame}.webp`, root),
+          ),
+          `${theme}-${size}/${frame}.webp`,
+        );
+    assert.ok(
+      !existsSync(new URL(`dist/artwork/helix/${theme}-lg/096.webp`, root)),
+      "96 frames per set",
+    );
   }
-  // two dark layers (artwork and travelling shine) and one light layer
   const images = helix[1].match(/<img /g) ?? [];
-  assert.equal(images.length, 3);
+  assert.equal(images.length, 2);
   assert.equal((helix[1].match(/alt=""/g) ?? []).length, images.length);
-  assert.doesNotMatch(home, /helix-canvas/);
+  assert.match(helix[1], /<canvas width="458" height="920"><\/canvas>/);
   assert.match(home, /<figure class="skills-visual">/);
   const diagrams = [
     ...home.matchAll(
