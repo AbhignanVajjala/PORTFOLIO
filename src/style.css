@@ -299,7 +299,7 @@ svg {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  font-size: 13px;
+  font-size: 15px;
 }
 .desktop-nav a[aria-current],
 .mobile-nav a[aria-current] {
@@ -939,7 +939,7 @@ svg {
   font-weight: 650;
 }
 .timeline-body p {
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.62;
   color: var(--text-secondary);
   margin: 0 0 5px;
@@ -949,11 +949,11 @@ svg {
   margin-bottom: 0;
 }
 .timeline-body .timeline-venue {
-  font-size: 13px;
+  font-size: 14px;
 }
 .timeline-body .acceptance-type {
   color: var(--accent-highlight);
-  font-size: 13px;
+  font-size: 14px;
 }
 .status-pill {
   display: inline-block;
@@ -1255,7 +1255,7 @@ svg {
 }
 .detail-lede {
   color: var(--text-secondary);
-  font-size: 17px;
+  font-size: 19.5px;
   line-height: 1.75;
   max-width: 640px;
   margin-bottom: 24px;
@@ -1286,7 +1286,7 @@ svg {
 }
 .detail-sections p {
   color: var(--text-secondary);
-  font-size: 17px;
+  font-size: 18.5px;
   line-height: 1.8;
   max-width: 760px;
 }
@@ -1318,7 +1318,7 @@ svg {
   margin-bottom: 14px;
 }
 .method-grid p {
-  font-size: 15px;
+  font-size: 16.5px;
 }
 .finding + .finding {
   margin-top: 36px;
@@ -1386,7 +1386,7 @@ svg {
 .research-figure figcaption p,
 .detail-sections .figure-source {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.7;
   margin: 16px 0 8px;
 }
@@ -1708,7 +1708,7 @@ svg {
     justify-content: space-between;
     min-height: 48px;
     border-bottom: 1px solid var(--border-subtle);
-    font-size: 15px;
+    font-size: 17px;
   }
   .hero-layout {
     padding-block: 52px;
@@ -1997,10 +1997,10 @@ svg {
     font-size: 11px;
   }
   .detail-lede {
-    font-size: 16px;
+    font-size: 18px;
   }
   .detail-sections p {
-    font-size: 16px;
+    font-size: 17.5px;
   }
   .detail-sections h2 {
     font-size: 30px;

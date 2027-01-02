@@ -132,7 +132,7 @@ const fragmentShader = /* glsl */ `
     float w2 = cos(p.y * uRidgeFreq * 1.15 + sin(p.z * uRidgeFreq * 0.95) * 1.2);
     float w3 = sin((p.x - p.z) * uRidgeFreq * 1.55);
     float combined = w1 * 0.45 + w2 * 0.35 + w3 * 0.20;
-    return pow(1.0 - abs(combined), 2.5);
+    return pow(max(1.0 - abs(combined), 0.0), 2.5);
   }
 
   void main() {
@@ -146,9 +146,11 @@ const fragmentShader = /* glsl */ `
     float rz = ridgePattern(vLocalPos + vec3(0.0, 0.0, eps)) - r0;
     vec3 N = normalize(baseN - vec3(rx, ry, rz) * 0.42);
 
-    float ndotv = abs(dot(N, V));
-    float fresnel = pow(1.0 - ndotv, uFresnelPower);
-    float sharpRim = pow(1.0 - ndotv, uFresnelPower * 1.85);
+    // clamp: rounding can push ndotv past 1, and pow() of a negative
+    // number is NaN, which the bloom pass smears into a dark frame (flicker)
+    float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    float fresnel = pow(max(1.0 - ndotv, 0.0), uFresnelPower);
+    float sharpRim = pow(max(1.0 - ndotv, 0.0), uFresnelPower * 1.85);
 
     vec3 H1 = normalize(uLightDir1 + V);
     vec3 H2 = normalize(uLightDir2 + V);
