@@ -13,8 +13,8 @@ function artworkSource(
   };
 }
 
-// The homepage hero helix is a frame loop from a Gemini-generated video (HeroHelix,
-// scripts/prepare_helix.py) and the Agent Skills diagram is drawn in SVG
+// The homepage hero helix is a realtime 3D scene (HeroHelix,
+// helixScene.ts) and the Agent Skills diagram is drawn in SVG
 // (SkillsDiagram). These raster illustrations remain in use.
 export const lightArtwork = {
   vesicles: artworkSource("light/extracellular-vesicles", [320, 640, 960], 960),

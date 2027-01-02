@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 
 const root = new URL("../", import.meta.url);
@@ -115,36 +115,23 @@ test("the synthetic assay preview aligns by specimen and keeps both unmatched sa
 });
 
 test("homepage visuals ship locally and sharing metadata uses local assets", () => {
-  // The hero DNA is a decorative frame loop: a still first frame per theme,
-  // then a canvas that plays every frame of the theme's set.
-  const helix = home.match(
-    /<div class="hero-helix" aria-hidden="true">([\s\S]*?)<\/div>/,
+  // The hero DNA is a decorative realtime 3D helix: an empty canvas in the
+  // page, drawn by a Three.js chunk that loads only after the page itself.
+  assert.match(
+    home,
+    /<div class="hero-helix" aria-hidden="true"><canvas><\/canvas><\/div>/,
   );
-  assert.ok(helix, "hero helix markup");
-  for (const theme of ["dark", "light"]) {
-    assert.match(
-      helix[1],
-      new RegExp(
-        `<img class="hero-helix-${theme}" src="/artwork/helix/${theme}-lg/000\\.webp" srcSet="/artwork/helix/${theme}-sm/000\\.webp 269w, /artwork/helix/${theme}-lg/000\\.webp 458w"`,
-      ),
-    );
-    for (const size of ["lg", "sm"])
-      for (const frame of ["000", "095"])
-        assert.ok(
-          existsSync(
-            new URL(`dist/artwork/helix/${theme}-${size}/${frame}.webp`, root),
-          ),
-          `${theme}-${size}/${frame}.webp`,
-        );
-    assert.ok(
-      !existsSync(new URL(`dist/artwork/helix/${theme}-lg/096.webp`, root)),
-      "96 frames per set",
-    );
-  }
-  const images = helix[1].match(/<img /g) ?? [];
-  assert.equal(images.length, 2);
-  assert.equal((helix[1].match(/alt=""/g) ?? []).length, images.length);
-  assert.match(helix[1], /<canvas width="458" height="920"><\/canvas>/);
+  assert.doesNotMatch(home, /\/artwork\/helix\//);
+  const assets = readdirSync(new URL("dist/assets/", root));
+  const sceneChunk = assets.find((name) => /^helixScene-.*\.js$/.test(name));
+  assert.ok(sceneChunk, "separate 3D helix chunk");
+  assert.match(read(`dist/assets/${sceneChunk}`), /isWebGLRenderer/);
+  const entry = home.match(/src="\/assets\/(index-[^"]+\.js)"/)[1];
+  assert.doesNotMatch(
+    read(`dist/assets/${entry}`),
+    /isWebGLRenderer/,
+    "Three.js stays out of the main bundle",
+  );
   assert.match(home, /<figure class="skills-visual">/);
   const diagrams = [
     ...home.matchAll(
